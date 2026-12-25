@@ -52,15 +52,15 @@ const THEME_PALETTES = {
     topRoughness: 0.65,
     topMetalness: 0.04,
     topEmissive: "#FFFFFF",
-    topEmissiveIntensity: 0.78,
-    ambientIntensity: 1.2,
-    keyIntensity: 0.75,
-    glowBase: [0.99, 0.99, 0.99],
-    glowAccent: [0.027, 0.541, 0.729],
-    vaporColor: [0.027, 0.541, 0.729],
-    vaporOpacity: 0.36,
-    pointLightColor: "#078aba",
-    pointLightIntensity: 7.0,
+    topEmissiveIntensity: 0.92,
+    ambientIntensity: 1.35,
+    keyIntensity: 0.85,
+    glowBase: [1.0, 1.0, 1.0],
+    glowAccent: [0.22, 0.58, 1.0],
+    vaporColor: [0.28, 0.64, 1.0],
+    vaporOpacity: 0.95,
+    pointLightColor: "#60a5fa",
+    pointLightIntensity: 8.5,
   },
 };
 
@@ -206,7 +206,7 @@ function getWaveDistance(x, z, patternIndex, wavePos) {
   }
 }
 
-function HexagonTiles({ waveStateRef, interactionRef, palette }) {
+function HexagonTiles({ waveStateRef, interactionRef, palette, isLight }) {
   const meshRef = useRef(null);
 
   const geometry = useMemo(
@@ -335,7 +335,9 @@ function HexagonTiles({ waveStateRef, interactionRef, palette }) {
       }
 
       const lift = activation * 0.36;
-      const scaleXZ = 1 - activation * 0.15;
+      // In light mode, touch edge-to-edge at rest so the grid is invisible until tiles move
+      const baseScale = isLight ? 1.068 : 1.0;
+      const scaleXZ = baseScale - activation * (isLight ? 0.22 : 0.15);
 
       dummy.position.set(x, lift, z);
       dummy.rotation.set(0, Math.PI / 6, 0);
@@ -510,8 +512,8 @@ function WaveUnderGlowAndVapor({
             float wisp1 = fbm(vWorldPos.xz * 0.85 + vec2(uTime * 0.42, uTime * 0.24));
             float wisp2 = fbm(vWorldPos.xz * 1.45 - vec2(uTime * 0.32, uTime * 0.48));
             float mist = smoothstep(0.16, 0.78, (wisp1 * 0.6 + wisp2 * 0.4));
-            float alpha = clamp(pow(band, 1.45) * mist * uVaporOpacity, 0.0, 0.92);
-            gl_FragColor = vec4(uVaporColor * 1.25, alpha);
+            float alpha = clamp(pow(band, 1.25) * mist * uVaporOpacity, 0.0, 0.96);
+            gl_FragColor = vec4(uVaporColor * 1.45, alpha);
           }
         `,
       }),
@@ -754,6 +756,7 @@ export default function HexagonScene({ theme = "dark", isMobile = false }) {
         waveStateRef={waveStateRef}
         interactionRef={interactionRef}
         palette={palette}
+        isLight={isLight}
       />
     </>
   );
