@@ -40,9 +40,7 @@ export default function Hero() {
     };
   }, []);
 
-  const currentHeroImage = mounted && theme === 'light' 
-    ? '/images/lightimg.png' 
-    : '/images/darkimg.png';
+  const currentHeroImage = '/images/hero-architect.jpeg';
 
   return (
     <section id="hero" className="relative min-h-[90vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-16">
@@ -183,7 +181,7 @@ export default function Hero() {
               src={currentHeroImage}
               alt="Yoseph Ayalew"
               fill
-              className="object-cover object-[50%_0%] scale-100"
+              className="object-cover object-[50%_22%] scale-100"
               priority
             />
           </motion.div>

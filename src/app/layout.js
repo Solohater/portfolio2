@@ -1,6 +1,7 @@
 import localFont from 'next/font/local';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeContext';
+import PortfolioBackground from '@/components/background/PortfolioBackground';
 
 const displayFont = localFont({
   src: [
@@ -43,9 +44,12 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`dark ${displayFont.variable}`} suppressHydrationWarning>
-      <body className="antialiased min-h-screen">
+      <body className="relative antialiased min-h-screen overflow-x-hidden">
         <ThemeProvider>
-          {children}
+          <PortfolioBackground />
+          <div className="relative z-10">
+            {children}
+          </div>
         </ThemeProvider>
       </body>
     </html>
