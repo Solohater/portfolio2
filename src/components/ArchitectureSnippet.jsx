@@ -122,14 +122,14 @@ export default function ArchitectureSnippet() {
               title="Copy snippet"
               aria-label="Copy code snippet"
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 opacity-70" />}
+              {copied ? <Check className="w-4 h-4 text-zinc-950 dark:text-white" /> : <Copy className="w-4 h-4 opacity-70" />}
             </button>
           </div>
         </div>
 
         {/* Code Content */}
         <div className="p-5 font-mono text-xs sm:text-sm overflow-x-auto" style={{ background: 'var(--code-bg)' }}>
-          <pre className="text-emerald-700 dark:text-emerald-300 leading-relaxed">
+          <pre className="text-zinc-950 dark:text-white leading-relaxed">
             <code>{activeSnippet.code}</code>
           </pre>
         </div>

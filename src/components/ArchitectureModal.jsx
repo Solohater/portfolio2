@@ -125,7 +125,7 @@ export default function ArchitectureModal({ project, onClose }) {
                 <h3 className="font-bold text-base sm:text-lg text-white">
                   {project.title} — System Architecture &amp; Code
                 </h3>
-                <p className="text-xs font-mono text-emerald-400">{project.tagline}</p>
+                <p className="text-xs font-mono text-zinc-950 dark:text-white">{project.tagline}</p>
               </div>
             </div>
             <button
@@ -150,23 +150,23 @@ export default function ArchitectureModal({ project, onClose }) {
                 <div className="rounded-2xl bg-[#0A0F14] border border-white/10 p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div className="w-full sm:w-auto flex-1 p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-center">
-                      <Monitor className="w-4 h-4 text-emerald-400 mx-auto mb-1" />
+                      <Monitor className="w-4 h-4 text-zinc-950 dark:text-white mx-auto mb-1" />
                       <p className="text-xs font-semibold text-white">Angular SPA</p>
                       <p className="text-[10px] font-mono text-slate-400">RBAC UI</p>
                     </div>
 
-                    <ArrowRight className="w-4 h-4 text-emerald-400 rotate-90 sm:rotate-0 shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-zinc-950 dark:text-white rotate-90 sm:rotate-0 shrink-0" />
 
                     <div className="w-full sm:w-auto flex-1 p-3 rounded-xl bg-emerald-950/70 border border-emerald-400/50 text-center">
-                      <Server className="w-4 h-4 text-emerald-400 mx-auto mb-1" />
+                      <Server className="w-4 h-4 text-zinc-950 dark:text-white mx-auto mb-1" />
                       <p className="text-xs font-semibold text-white">Java Vert.x</p>
                       <p className="text-[10px] font-mono text-slate-400">Reactive Router</p>
                     </div>
 
-                    <ArrowRight className="w-4 h-4 text-emerald-400 rotate-90 sm:rotate-0 shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-zinc-950 dark:text-white rotate-90 sm:rotate-0 shrink-0" />
 
                     <div className="w-full sm:w-auto flex-1 p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-center">
-                      <Database className="w-4 h-4 text-emerald-400 mx-auto mb-1" />
+                      <Database className="w-4 h-4 text-zinc-950 dark:text-white mx-auto mb-1" />
                       <p className="text-xs font-semibold text-white">PostgreSQL</p>
                       <p className="text-[10px] font-mono text-slate-400">Async Pool</p>
                     </div>
@@ -184,7 +184,7 @@ export default function ArchitectureModal({ project, onClose }) {
                       key={item}
                       className="flex items-start gap-2.5 text-sm text-slate-300 bg-white/5 border border-white/10 rounded-xl p-3"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-zinc-950 dark:text-white shrink-0 mt-0.5" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -195,7 +195,7 @@ export default function ArchitectureModal({ project, onClose }) {
             {/* Right 6 Cols: Syntax-Highlighted Verticle Code */}
             <div className="lg:col-span-6 flex flex-col rounded-2xl bg-[#0A0F14] border border-white/10 overflow-hidden">
               <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
-                <span className="text-xs font-mono text-emerald-400">{snippet.filename}</span>
+                <span className="text-xs font-mono text-zinc-950 dark:text-white">{snippet.filename}</span>
                 <button
                   type="button"
                   onClick={handleCopy}
@@ -203,7 +203,7 @@ export default function ArchitectureModal({ project, onClose }) {
                 >
                   {copied ? (
                     <>
-                      <Check className="w-3 h-3 text-emerald-400" />
+                      <Check className="w-3 h-3 text-zinc-950 dark:text-white" />
                       <span>Copied</span>
                     </>
                   ) : (

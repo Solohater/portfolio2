@@ -18,7 +18,7 @@ export default function About() {
     <section id="about" className="py-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
       {/* Header */}
       <div className="space-y-3 mb-10 text-center sm:text-left">
-        <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+        <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-zinc-950 dark:text-white">
           <User className="w-4 h-4" />
           <span>About Me</span>
         </div>
@@ -42,7 +42,7 @@ export default function About() {
               className="flex flex-col items-center justify-center p-4 rounded-2xl glass-card border transition-all duration-200 hover:-translate-y-1 hover:border-emerald-600/40 text-center group"
               style={{ borderColor: 'var(--card-border)' }}
             >
-              <span className="text-2xl sm:text-3xl font-bold font-display text-emerald-800 dark:text-emerald-400 mb-1 group-hover:scale-105 transition-transform">
+              <span className="text-2xl sm:text-3xl font-bold font-display text-zinc-950 dark:text-white mb-1 group-hover:scale-105 transition-transform">
                 {stat.value}
               </span>
               <span className="text-xs sm:text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
@@ -57,9 +57,9 @@ export default function About() {
           <button
             type="button"
             onClick={() => setShowFullBio(!showFullBio)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-950 dark:text-white hover:underline cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+            <Sparkles className="w-3.5 h-3.5 text-zinc-950 dark:text-white" />
             <span>{showFullBio ? 'Hide engineering background' : 'Read full background & engineering principles ↓'}</span>
             {showFullBio ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
@@ -78,7 +78,7 @@ export default function About() {
             >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 <div className="p-4 rounded-xl border" style={{ borderColor: 'var(--card-border)', background: 'var(--bg-subtle)' }}>
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-emerald-800 dark:text-emerald-400 mb-2">
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-zinc-950 dark:text-white mb-2">
                     Backend & Reliability
                   </h4>
                   <p className="text-xs leading-relaxed" style={{ color: 'var(--text)' }}>
@@ -87,7 +87,7 @@ export default function About() {
                 </div>
 
                 <div className="p-4 rounded-xl border" style={{ borderColor: 'var(--card-border)' }}>
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-emerald-800 dark:text-emerald-400 mb-2">
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-zinc-950 dark:text-white mb-2">
                     Frontend Craftsmanship
                   </h4>
                   <p className="text-xs leading-relaxed" style={{ color: 'var(--text)' }}>

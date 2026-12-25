@@ -34,7 +34,7 @@ export default function CompanyProjects() {
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+          <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-zinc-950 dark:text-white">
             <Building2 className="w-4 h-4" />
             <span>Enterprise Production Systems</span>
           </div>
@@ -119,7 +119,7 @@ export default function CompanyProjects() {
                     <h3 className="font-bold text-lg" style={{ color: 'var(--text)' }}>
                       {project.title}
                     </h3>
-                    <p className="text-xs font-mono text-emerald-700 dark:text-emerald-400">
+                    <p className="text-xs font-mono text-zinc-950 dark:text-white">
                       {project.category}
                     </p>
                   </div>
@@ -136,7 +136,7 @@ export default function CompanyProjects() {
               {/* First highlight preview */}
               {project.highlights?.[0] && (
                 <div className="flex items-start gap-2 text-xs mb-4 p-2.5 rounded-xl bg-emerald-800/5 dark:bg-emerald-500/10 border border-emerald-800/15 dark:border-emerald-500/20">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-zinc-950 dark:text-white shrink-0 mt-0.5" />
                   <span style={{ color: 'var(--text-muted)' }}>{project.highlights[0]}</span>
                 </div>
               )}

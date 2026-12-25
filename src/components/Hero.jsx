@@ -76,7 +76,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35 }}
-            className="font-display text-xl sm:text-2xl font-bold text-emerald-800 dark:text-emerald-400"
+            className="font-display text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white"
           >
             Software Engineer
           </motion.p>

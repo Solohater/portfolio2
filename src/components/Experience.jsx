@@ -12,7 +12,7 @@ export default function Experience() {
     <section id="experience" className="py-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
       {/* Section Header */}
       <div className="space-y-3 mb-12">
-        <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+        <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-zinc-950 dark:text-white">
           <Briefcase className="w-4 h-4" />
           <span>Professional Background</span>
         </div>
@@ -46,7 +46,7 @@ export default function Experience() {
                     <h3 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>
                       {exp.role}
                     </h3>
-                    <p className="text-base font-semibold text-emerald-800 dark:text-emerald-400">
+                    <p className="text-base font-semibold text-zinc-950 dark:text-white">
                       {exp.company}
                     </p>
                   </div>
@@ -81,7 +81,7 @@ export default function Experience() {
                     <button
                       type="button"
                       onClick={() => setExpandedTimeline(!expandedTimeline)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-950 dark:text-white hover:underline cursor-pointer"
                     >
                       <span>{expandedTimeline ? 'Show less' : `Show ${remainingPoints.length} more responsibilities`}</span>
                       {expandedTimeline ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -116,7 +116,7 @@ export default function Experience() {
         <div className="lg:col-span-4 space-y-5">
           {/* Education Card */}
           <div className="glass-card rounded-2xl p-6 border" style={{ borderColor: 'var(--card-border)' }}>
-            <div className="flex items-center gap-2.5 text-emerald-800 dark:text-emerald-400 mb-3">
+            <div className="flex items-center gap-2.5 text-zinc-950 dark:text-white mb-3">
               <GraduationCap className="w-5 h-5" />
               <h4 className="font-bold text-base" style={{ color: 'var(--text)' }}>Education</h4>
             </div>
@@ -131,7 +131,7 @@ export default function Experience() {
           {/* Location & Languages */}
           <div className="glass-card rounded-2xl p-6 border space-y-4" style={{ borderColor: 'var(--card-border)' }}>
             <div>
-              <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-400 mb-1.5">
+              <div className="flex items-center gap-2 text-zinc-950 dark:text-white mb-1.5">
                 <MapPin className="w-4 h-4" />
                 <h5 className="font-semibold text-xs font-mono uppercase tracking-wider">Location</h5>
               </div>
@@ -141,7 +141,7 @@ export default function Experience() {
             </div>
 
             <div className="pt-3 border-t" style={{ borderColor: 'var(--card-border)' }}>
-              <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-400 mb-1.5">
+              <div className="flex items-center gap-2 text-zinc-950 dark:text-white mb-1.5">
                 <Globe className="w-4 h-4" />
                 <h5 className="font-semibold text-xs font-mono uppercase tracking-wider">Languages</h5>
               </div>

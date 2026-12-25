@@ -51,7 +51,7 @@ export default function Contact() {
     <section id="contact" className="py-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
       {/* Header */}
       <div className="space-y-3 mb-12 text-center sm:text-left">
-        <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+        <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-zinc-950 dark:text-white">
           <MessageSquare className="w-4 h-4" />
           <span>Get In Touch</span>
         </div>
@@ -83,7 +83,7 @@ export default function Contact() {
               }}
             >
               <div className="flex items-center gap-2.5 truncate">
-                <Mail className="w-4 h-4 text-emerald-700 shrink-0" />
+                <Mail className="w-4 h-4 text-zinc-950 dark:text-white shrink-0" />
                 <a href={`mailto:${personalInfo.email}`} className="text-xs sm:text-sm font-mono truncate font-medium hover:underline" style={{ color: 'var(--text)' }}>
                   {personalInfo.email}
                 </a>
@@ -102,7 +102,7 @@ export default function Contact() {
               >
                 {copiedEmail ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <Check className="w-3.5 h-3.5 text-zinc-950 dark:text-white" />
                     <span>Copied</span>
                   </>
                 ) : (
@@ -123,7 +123,7 @@ export default function Contact() {
               }}
             >
               <div className="flex items-center gap-2.5 truncate">
-                <Phone className="w-4 h-4 text-emerald-700 shrink-0" />
+                <Phone className="w-4 h-4 text-zinc-950 dark:text-white shrink-0" />
                 <a href={`tel:${personalInfo.phone}`} className="text-xs sm:text-sm font-mono truncate font-medium hover:underline" style={{ color: 'var(--text)' }}>
                   {personalInfo.phoneDisplay}
                 </a>
@@ -142,7 +142,7 @@ export default function Contact() {
               >
                 {copiedPhone ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <Check className="w-3.5 h-3.5 text-zinc-950 dark:text-white" />
                     <span>Copied</span>
                   </>
                 ) : (
@@ -173,7 +173,7 @@ export default function Contact() {
 
           {/* Social Profiles */}
           <div className="glass-card rounded-2xl p-6 border space-y-3" style={{ borderColor: 'var(--card-border)' }}>
-            <h4 className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+            <h4 className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-950 dark:text-white">
               Online Profiles & Messaging
             </h4>
             <div className="flex flex-col gap-2 text-sm font-medium">
@@ -185,7 +185,7 @@ export default function Contact() {
                 style={{ color: 'var(--text)' }}
               >
                 <div className="flex items-center gap-2">
-                  <Github className="w-4 h-4 text-emerald-700" />
+                  <Github className="w-4 h-4 text-zinc-950 dark:text-white" />
                   <span>GitHub (@Solohater)</span>
                 </div>
                 <span className="text-xs opacity-50">↗</span>
@@ -199,7 +199,7 @@ export default function Contact() {
                 style={{ color: 'var(--text)' }}
               >
                 <div className="flex items-center gap-2">
-                  <Linkedin className="w-4 h-4 text-emerald-700" />
+                  <Linkedin className="w-4 h-4 text-zinc-950 dark:text-white" />
                   <span>LinkedIn</span>
                 </div>
                 <span className="text-xs opacity-50">↗</span>
@@ -227,7 +227,7 @@ export default function Contact() {
                 style={{ color: 'var(--text)' }}
               >
                 <div className="flex items-center gap-2">
-                  <Send className="w-4 h-4 text-emerald-700" />
+                  <Send className="w-4 h-4 text-zinc-950 dark:text-white" />
                   <span>Telegram ({personalInfo.telegramHandle})</span>
                 </div>
                 <span className="text-xs opacity-50">↗</span>
@@ -241,7 +241,7 @@ export default function Contact() {
           <div className="glass-card rounded-2xl p-6 sm:p-8 border" style={{ borderColor: 'var(--card-border)' }}>
             {formStatus === 'success' ? (
               <div className="py-8 text-center space-y-4">
-                <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-emerald-800/15 text-emerald-700 dark:text-emerald-400 border border-emerald-800/30">
+                <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-emerald-800/15 text-zinc-950 dark:text-white border border-emerald-800/30">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
                 <h3 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>
@@ -266,7 +266,7 @@ export default function Contact() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label htmlFor="name" className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+                  <label htmlFor="name" className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-950 dark:text-white">
                     Your Name
                   </label>
                   <input
@@ -281,7 +281,7 @@ export default function Contact() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="email" className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+                  <label htmlFor="email" className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-950 dark:text-white">
                     Your Email
                   </label>
                   <input
@@ -296,7 +296,7 @@ export default function Contact() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="message" className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+                  <label htmlFor="message" className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-950 dark:text-white">
                     Message
                   </label>
                   <textarea

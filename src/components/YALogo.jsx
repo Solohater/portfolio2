@@ -20,7 +20,7 @@ export default function YALogo({ className = 'w-7 h-7', showWordmark = true }) {
       </svg>
       {showWordmark && (
         <span className="font-bold text-sm tracking-tight" style={{ color: 'var(--text)' }}>
-          Yo <span className="text-emerald-700 dark:text-emerald-400">Develops</span>
+          Yo <span className="text-zinc-950 dark:text-white">Develops</span>
         </span>
       )}
     </div>

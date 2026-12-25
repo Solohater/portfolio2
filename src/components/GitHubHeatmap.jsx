@@ -55,7 +55,7 @@ export default function GitHubHeatmap() {
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-emerald-800/10 text-emerald-700 dark:text-emerald-400">
+          <div className="p-2 rounded-xl bg-emerald-800/10 text-zinc-950 dark:text-white">
             <Github className="w-4 h-4" />
           </div>
           <div>
@@ -73,7 +73,7 @@ export default function GitHubHeatmap() {
           href={personalInfo.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs font-mono text-emerald-700 dark:text-emerald-400 hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-mono text-zinc-950 dark:text-white hover:underline"
         >
           <span>Profile</span>
           <ExternalLink className="w-3 h-3" />

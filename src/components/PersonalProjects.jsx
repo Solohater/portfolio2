@@ -19,7 +19,7 @@ export default function PersonalProjects() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+          <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-zinc-950 dark:text-white">
             <Code2 className="w-4 h-4" />
             <span>Engineering Bento &amp; Personal Projects</span>
           </div>
@@ -68,7 +68,7 @@ export default function PersonalProjects() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end justify-between p-3.5">
                     <span className="text-[11px] text-white font-mono bg-black/60 px-2.5 py-1 rounded-lg backdrop-blur-sm inline-flex items-center gap-1.5">
-                      <Eye className="w-3 h-3 text-emerald-400" />
+                      <Eye className="w-3 h-3 text-zinc-950 dark:text-white" />
                       Open Case Study
                     </span>
                     <span className="w-7 h-7 rounded-full bg-white/15 text-white flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-slate-950 transition-colors">
@@ -79,7 +79,7 @@ export default function PersonalProjects() {
               )}
 
               <div className="p-5 sm:p-6 space-y-2">
-                <p className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
+                <p className="text-[11px] font-mono text-zinc-950 dark:text-white">
                   {project.tagline}
                 </p>
                 <h3 className="font-bold text-lg" style={{ color: 'var(--text)' }}>

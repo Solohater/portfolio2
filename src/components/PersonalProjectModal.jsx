@@ -69,7 +69,7 @@ export default function PersonalProjectModal({ project, onClose }) {
             style={{ borderColor: 'var(--card-border)' }}
           >
             <div>
-              <p className="text-xs font-mono text-emerald-700 dark:text-emerald-400">
+              <p className="text-xs font-mono text-zinc-950 dark:text-white">
                 {project.tagline}
               </p>
               <h3 className="font-display text-xl sm:text-2xl font-bold" style={{ color: 'var(--text)' }}>
@@ -175,7 +175,7 @@ export default function PersonalProjectModal({ project, onClose }) {
                   }}
                 >
                   <div className="flex items-center gap-2 text-xs font-mono" style={{ color: 'var(--text)' }}>
-                    <Key className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <Key className="w-3.5 h-3.5 text-zinc-950 dark:text-white" />
                     <span>Demo Credentials: {project.demo}</span>
                   </div>
                   <button

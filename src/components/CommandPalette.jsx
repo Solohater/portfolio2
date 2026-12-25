@@ -95,7 +95,7 @@ export default function CommandPalette() {
         style={{ borderColor: 'var(--card-border)', color: 'var(--text-muted)' }}
         title="Open Command Palette"
       >
-        <Command className="w-3.5 h-3.5 text-emerald-700" />
+        <Command className="w-3.5 h-3.5 text-zinc-950 dark:text-white" />
         <span>Press</span>
         <kbd className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-bold">⌘K</kbd>
       </button>
@@ -109,7 +109,7 @@ export default function CommandPalette() {
           >
             {/* Search Input Bar */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b" style={{ borderColor: 'var(--card-border)' }}>
-              <Search className="w-4 h-4 text-emerald-700" />
+              <Search className="w-4 h-4 text-zinc-950 dark:text-white" />
               <input
                 type="text"
                 autoFocus
@@ -146,7 +146,7 @@ export default function CommandPalette() {
                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors hover:bg-emerald-800/10 cursor-pointer group"
                       style={{ color: 'var(--text)' }}
                     >
-                      <Icon className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" />
+                      <Icon className="w-4 h-4 text-zinc-950 dark:text-white shrink-0 group-hover:scale-110 transition-transform" />
                       <span className="flex-1 truncate">{item.label}</span>
                       <span className="text-xs opacity-50 font-mono">Jump ↵</span>
                     </button>

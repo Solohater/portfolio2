@@ -83,7 +83,7 @@ export default function GitActivity() {
   if (loading) {
     return (
       <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs glass-card border animate-pulse" style={{ borderColor: 'var(--card-border)' }}>
-        <RefreshCw className="w-3 h-3 animate-spin text-emerald-600" />
+        <RefreshCw className="w-3 h-3 animate-spin text-zinc-950 dark:text-white" />
         <span style={{ color: 'var(--text-muted)' }}>Checking GitHub activity...</span>
       </div>
     );
@@ -109,7 +109,7 @@ export default function GitActivity() {
         <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
       </span>
 
-      <span className="flex items-center gap-1 font-semibold text-emerald-800 dark:text-emerald-400">
+      <span className="flex items-center gap-1 font-semibold text-zinc-950 dark:text-white">
         <GitCommit className="w-3.5 h-3.5" />
         <span>Live Git Activity:</span>
       </span>

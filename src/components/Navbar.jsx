@@ -63,7 +63,7 @@ export default function Navbar() {
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${
                   isActive
                     ? 'bg-emerald-800 text-white font-semibold shadow-sm'
-                    : 'hover:text-emerald-700 dark:hover:text-emerald-300'
+                    : 'hover:text-black dark:hover:text-white'
                 }`}
                 style={{
                   color: isActive ? '#ffffff' : 'var(--text-muted)',
@@ -129,7 +129,7 @@ export default function Navbar() {
             {mounted && theme === 'dark' ? (
               <Sun className="w-4 h-4 text-amber-400" />
             ) : (
-              <Moon className="w-4 h-4 text-emerald-800" />
+              <Moon className="w-4 h-4 text-zinc-950 dark:text-white" />
             )}
           </button>
 
