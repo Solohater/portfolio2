@@ -670,7 +670,17 @@ export default function HexagonScene({ theme = "dark", isMobile = false }) {
       if (list.length > MAX_RIPPLES) list.length = MAX_RIPPLES;
     };
 
+    const isCardOrUI = (target) => {
+      if (!(target instanceof Element)) return false;
+      return Boolean(
+        target.closest(
+          ".glass-card, .glass-nav, button, a, input, textarea, select, [role='button'], [role='dialog']"
+        )
+      );
+    };
+
     const handlePointerDown = (e) => {
+      if (isCardOrUI(e.target)) return;
       const pt = projectToGround(e.clientX, e.clientY);
       if (!pt) return;
       interactionRef.current.touchX = pt.x;
@@ -679,22 +689,8 @@ export default function HexagonScene({ theme = "dark", isMobile = false }) {
       spawnRipple(pt.x, pt.z);
     };
 
-    const handlePointerMove = (e) => {
-      const now = performance.now();
-      if (now - interactionRef.current.lastMoveAt < 32) return;
-      interactionRef.current.lastMoveAt = now;
-
-      const pt = projectToGround(e.clientX, e.clientY);
-      if (!pt) return;
-      interactionRef.current.touchX = pt.x;
-      interactionRef.current.touchZ = pt.z;
-      interactionRef.current.touchStrength = Math.max(
-        interactionRef.current.touchStrength,
-        0.75
-      );
-    };
-
     const handleTouchStart = (e) => {
+      if (isCardOrUI(e.target)) return;
       if (e.touches && e.touches.length > 0) {
         const touch = e.touches[0];
         const pt = projectToGround(touch.clientX, touch.clientY);
@@ -706,31 +702,12 @@ export default function HexagonScene({ theme = "dark", isMobile = false }) {
       }
     };
 
-    const handleTouchMove = (e) => {
-      const now = performance.now();
-      if (now - interactionRef.current.lastMoveAt < 32) return;
-      interactionRef.current.lastMoveAt = now;
-
-      if (e.touches && e.touches.length > 0) {
-        const touch = e.touches[0];
-        const pt = projectToGround(touch.clientX, touch.clientY);
-        if (!pt) return;
-        interactionRef.current.touchX = pt.x;
-        interactionRef.current.touchZ = pt.z;
-        interactionRef.current.touchStrength = 0.9;
-      }
-    };
-
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: true });
 
     return () => {
       window.removeEventListener("pointerdown", handlePointerDown);
-      window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("touchstart", handleTouchStart);
-      window.removeEventListener("touchmove", handleTouchMove);
     };
   }, [camera, clock, groundPlane, hitPoint, ndc, raycaster]);
 
