@@ -6,19 +6,19 @@
   /* Warm Ivory Light Mode - Soothing & Eye-Friendly */
   --bg: #FAF7F2;
   --bg-gradient: radial-gradient(ellipse 75% 55% at 85% 0%, rgba(22, 101, 52, 0.09), transparent 70%);
-  --card-bg: rgba(255, 253, 249, 0.28);
-  --card-border: rgba(41, 37, 36, 0.08);
-  --card-border-hover: rgba(22, 101, 52, 0.4);
-  --text: #1C1917;
-  --text-muted: #57534E;
-  --text-subtle: #78716C;
+  --card-bg: rgba(255, 255, 255, 0.45);
+  --card-border: rgba(9, 9, 11, 0.12);
+  --card-border-hover: rgba(22, 101, 52, 0.45);
+  --text: #09090B;
+  --text-muted: #27272A;
+  --text-subtle: #3F3F46;
   --accent: #166534;
   --accent-light: #15803D;
   --accent-subtle: rgba(22, 101, 52, 0.08);
   --accent-border: rgba(22, 101, 52, 0.25);
   --accent-text: #166534;
   --tag-bg: rgba(41, 37, 36, 0.05);
-  --tag-text: #292524;
+  --tag-text: #18181B;
   --nav-bg: rgba(250, 247, 242, 0.46);
   --chip-bg: rgba(41, 37, 36, 0.04);
   --chip-border: rgba(41, 37, 36, 0.1);
