@@ -1,6 +1,6 @@
 "use client";
 
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
@@ -19,6 +19,12 @@ const SWEEP_Z = 7.0;
 const SWEEP_DIAG = 12.5;
 const SWEEP_RADIAL = 11.5;
 
+const MAX_RIPPLES = 4;
+const RIPPLE_SPEED = 6.5;
+const RIPPLE_DURATION = 1.8;
+const RIPPLE_BAND = 1.75;
+const TOUCH_RADIUS = 1.85;
+
 const THEME_PALETTES = {
   dark: {
     bg: "#020403",
@@ -31,10 +37,10 @@ const THEME_PALETTES = {
     keyIntensity: 1.3,
     glowBase: [0.005, 0.009, 0.007],
     glowAccent: [0.06, 1.0, 0.58],
-    vaporColor: [0.08, 1.0, 0.62],
-    vaporOpacity: 0.42,
+    vaporColor: [0.06, 1.0, 0.58],
+    vaporOpacity: 0.78,
     pointLightColor: "#10b981",
-    pointLightIntensity: 4.8,
+    pointLightIntensity: 5.2,
   },
   light: {
     bg: "#ECEFF4",
@@ -46,11 +52,11 @@ const THEME_PALETTES = {
     ambientIntensity: 0.9,
     keyIntensity: 1.05,
     glowBase: [0.88, 0.89, 0.91],
-    glowAccent: [1.0, 0.84, 0.04],
-    vaporColor: [1.0, 0.82, 0.06],
-    vaporOpacity: 0.48,
+    glowAccent: [1.0, 0.86, 0.02],
+    vaporColor: [1.0, 0.85, 0.02],
+    vaporOpacity: 0.72,
     pointLightColor: "#facc15",
-    pointLightIntensity: 4.6,
+    pointLightIntensity: 5.0,
   },
 };
 
@@ -67,8 +73,41 @@ const WAVE_DISTANCE_GLSL = `
     }
     return abs(length(xz) - wavePos);
   }
+
+  float interactiveActivation(
+    vec2 xz,
+    vec2 touchPos,
+    float touchStrength,
+    float touchRadius,
+    vec4 r0,
+    vec4 r1,
+    vec4 r2,
+    vec4 r3,
+    float rippleBand
+  ) {
+    float act = 0.0;
+    if (touchStrength > 0.001) {
+      float td = length(xz - touchPos);
+      float tAct = smoothstep(touchRadius, 0.0, td) * touchStrength;
+      act = max(act, tAct * tAct);
+    }
+    vec4 ripples[4];
+    ripples[0] = r0;
+    ripples[1] = r1;
+    ripples[2] = r2;
+    ripples[3] = r3;
+    for (int i = 0; i < 4; i++) {
+      if (ripples[i].w > 0.001) {
+        float rd = abs(length(xz - ripples[i].xy) - ripples[i].z);
+        float rAct = smoothstep(rippleBand, 0.0, rd) * ripples[i].w;
+        act = max(act, rAct);
+      }
+    }
+    return act;
+  }
 `;
 
+// 3-octave FBM for crisp vapor wisps with low mobile GPU cost
 const NOISE_GLSL = `
   float hash21(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -89,8 +128,8 @@ const NOISE_GLSL = `
 
   float fbm(vec2 p) {
     float v = 0.0;
-    float amp = 0.5;
-    for (int i = 0; i < 4; i++) {
+    float amp = 0.55;
+    for (int i = 0; i < 3; i++) {
       v += amp * noise2D(p);
       p = p * 2.05 + vec2(1.7, 9.2);
       amp *= 0.5;
@@ -125,11 +164,19 @@ function computeWaveState(elapsedTime) {
       wavePos = THREE.MathUtils.lerp(-SWEEP_DIAG, SWEEP_DIAG, progress);
       break;
     case 6:
-      wavePos = THREE.MathUtils.lerp(-WAVE_BAND_HALF_WIDTH, SWEEP_RADIAL, progress);
+      wavePos = THREE.MathUtils.lerp(
+        -WAVE_BAND_HALF_WIDTH,
+        SWEEP_RADIAL,
+        progress
+      );
       break;
     case 7:
     default:
-      wavePos = THREE.MathUtils.lerp(SWEEP_RADIAL, -WAVE_BAND_HALF_WIDTH, progress);
+      wavePos = THREE.MathUtils.lerp(
+        SWEEP_RADIAL,
+        -WAVE_BAND_HALF_WIDTH,
+        progress
+      );
       break;
   }
 
@@ -155,7 +202,7 @@ function getWaveDistance(x, z, patternIndex, wavePos) {
   }
 }
 
-function HexagonTiles({ waveStateRef, palette }) {
+function HexagonTiles({ waveStateRef, interactionRef, palette }) {
   const meshRef = useRef(null);
 
   const geometry = useMemo(
@@ -224,24 +271,63 @@ function HexagonTiles({ waveStateRef, palette }) {
     const mesh = meshRef.current;
     if (!mesh) return;
 
-    const { patternIndex, wavePos } = computeWaveState(clock.getElapsedTime());
+    const t = clock.getElapsedTime();
+    const { patternIndex, wavePos } = computeWaveState(t);
     waveStateRef.current.patternIndex = patternIndex;
     waveStateRef.current.wavePos = wavePos;
+
+    // Decay touch trail and advance expanding ripples
+    const inter = interactionRef.current;
+    inter.touchStrength = Math.max(0, inter.touchStrength - 0.035);
+    const activeRipples = [];
+    for (let r = 0; r < inter.ripples.length; r++) {
+      const rp = inter.ripples[r];
+      const age = t - rp.startTime;
+      if (age >= 0 && age < RIPPLE_DURATION) {
+        const radius = age * RIPPLE_SPEED;
+        const alpha = Math.pow(1 - age / RIPPLE_DURATION, 1.4);
+        activeRipples.push({ x: rp.x, z: rp.z, radius, alpha });
+      }
+    }
+    inter.computedRipples = activeRipples;
+
+    const hasTouch = inter.touchStrength > 0.005;
+    const tx = inter.touchX;
+    const tz = inter.touchZ;
+    const tStr = inter.touchStrength;
 
     for (let i = 0; i < tiles.length; i++) {
       const { x, z } = tiles[i];
       const dist = getWaveDistance(x, z, patternIndex, wavePos);
 
-      let lift = 0;
-      let scaleXZ = 1;
+      let activation = 0;
 
       if (dist < WAVE_BAND_HALF_WIDTH) {
         const norm = dist / WAVE_BAND_HALF_WIDTH;
-        const activation = Math.pow(Math.cos(norm * (Math.PI / 2)), 2);
-        lift = activation * 0.34;
-        // Open seams wider so strong colored light and vapor pour through
-        scaleXZ = 1 - activation * 0.14;
+        activation = Math.pow(Math.cos(norm * (Math.PI / 2)), 2);
       }
+
+      if (hasTouch) {
+        const td = Math.hypot(x - tx, z - tz);
+        if (td < TOUCH_RADIUS) {
+          const tAct = Math.pow(1 - td / TOUCH_RADIUS, 2) * tStr;
+          if (tAct > activation) activation = tAct;
+        }
+      }
+
+      for (let r = 0; r < activeRipples.length; r++) {
+        const rp = activeRipples[r];
+        const rd = Math.abs(Math.hypot(x - rp.x, z - rp.z) - rp.radius);
+        if (rd < RIPPLE_BAND) {
+          const rAct =
+            Math.pow(Math.cos((rd / RIPPLE_BAND) * (Math.PI / 2)), 2) *
+            rp.alpha;
+          if (rAct > activation) activation = rAct;
+        }
+      }
+
+      const lift = activation * 0.36;
+      const scaleXZ = 1 - activation * 0.15;
 
       dummy.position.set(x, lift, z);
       dummy.rotation.set(0, Math.PI / 6, 0);
@@ -263,10 +349,16 @@ function HexagonTiles({ waveStateRef, palette }) {
   );
 }
 
-function WaveUnderGlowAndVapor({ waveStateRef, palette, isLight }) {
+function WaveUnderGlowAndVapor({
+  waveStateRef,
+  interactionRef,
+  palette,
+  isLight,
+}) {
   const light1Ref = useRef(null);
   const light2Ref = useRef(null);
   const light3Ref = useRef(null);
+  const touchLightRef = useRef(null);
 
   const glowMaterial = useMemo(
     () =>
@@ -276,6 +368,14 @@ function WaveUnderGlowAndVapor({ waveStateRef, palette, isLight }) {
           uWavePos: { value: -20 },
           uBandWidth: { value: WAVE_BAND_HALF_WIDTH * 1.25 },
           uTime: { value: 0 },
+          uTouchPos: { value: new THREE.Vector2(0, 0) },
+          uTouchStrength: { value: 0 },
+          uTouchRadius: { value: TOUCH_RADIUS },
+          uRippleBand: { value: RIPPLE_BAND * 1.15 },
+          uRipple0: { value: new THREE.Vector4(0, 0, 0, 0) },
+          uRipple1: { value: new THREE.Vector4(0, 0, 0, 0) },
+          uRipple2: { value: new THREE.Vector4(0, 0, 0, 0) },
+          uRipple3: { value: new THREE.Vector4(0, 0, 0, 0) },
           uBaseColor: { value: new THREE.Color(...palette.glowBase) },
           uGlowColor: { value: new THREE.Color(...palette.glowAccent) },
         },
@@ -292,6 +392,14 @@ function WaveUnderGlowAndVapor({ waveStateRef, palette, isLight }) {
           uniform float uWavePos;
           uniform float uBandWidth;
           uniform float uTime;
+          uniform vec2 uTouchPos;
+          uniform float uTouchStrength;
+          uniform float uTouchRadius;
+          uniform float uRippleBand;
+          uniform vec4 uRipple0;
+          uniform vec4 uRipple1;
+          uniform vec4 uRipple2;
+          uniform vec4 uRipple3;
           uniform vec3 uBaseColor;
           uniform vec3 uGlowColor;
           varying vec3 vWorldPos;
@@ -301,10 +409,22 @@ function WaveUnderGlowAndVapor({ waveStateRef, palette, isLight }) {
 
           void main() {
             float d = waveDistance(vWorldPos.xz, uPatternIndex, uWavePos);
-            float glow = smoothstep(uBandWidth, 0.0, d);
+            float waveGlow = smoothstep(uBandWidth, 0.0, d);
+            float touchGlow = interactiveActivation(
+              vWorldPos.xz,
+              uTouchPos,
+              uTouchStrength,
+              uTouchRadius,
+              uRipple0,
+              uRipple1,
+              uRipple2,
+              uRipple3,
+              uRippleBand
+            );
+            float combined = max(waveGlow, touchGlow);
             float vapor = fbm(vWorldPos.xz * 0.75 + vec2(uTime * 0.35, -uTime * 0.25));
-            float intensity = clamp(pow(glow, 1.35) * (0.75 + vapor * 0.85), 0.0, 1.0);
-            gl_FragColor = vec4(mix(uBaseColor, uGlowColor * 1.35, intensity), 1.0);
+            float intensity = clamp(pow(combined, 1.2) * (0.85 + vapor * 0.95), 0.0, 1.0);
+            gl_FragColor = vec4(mix(uBaseColor, uGlowColor * 1.65, intensity), 1.0);
           }
         `,
       }),
@@ -312,7 +432,6 @@ function WaveUnderGlowAndVapor({ waveStateRef, palette, isLight }) {
     []
   );
 
-  // Translucent drifting vapor layer rising above the opened seams
   const vaporMaterial = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -322,8 +441,16 @@ function WaveUnderGlowAndVapor({ waveStateRef, palette, isLight }) {
         uniforms: {
           uPatternIndex: { value: 0 },
           uWavePos: { value: -20 },
-          uBandWidth: { value: WAVE_BAND_HALF_WIDTH * 1.3 },
+          uBandWidth: { value: WAVE_BAND_HALF_WIDTH * 1.4 },
           uTime: { value: 0 },
+          uTouchPos: { value: new THREE.Vector2(0, 0) },
+          uTouchStrength: { value: 0 },
+          uTouchRadius: { value: TOUCH_RADIUS * 1.15 },
+          uRippleBand: { value: RIPPLE_BAND * 1.25 },
+          uRipple0: { value: new THREE.Vector4(0, 0, 0, 0) },
+          uRipple1: { value: new THREE.Vector4(0, 0, 0, 0) },
+          uRipple2: { value: new THREE.Vector4(0, 0, 0, 0) },
+          uRipple3: { value: new THREE.Vector4(0, 0, 0, 0) },
           uVaporColor: { value: new THREE.Color(...palette.vaporColor) },
           uVaporOpacity: { value: palette.vaporOpacity },
         },
@@ -340,6 +467,14 @@ function WaveUnderGlowAndVapor({ waveStateRef, palette, isLight }) {
           uniform float uWavePos;
           uniform float uBandWidth;
           uniform float uTime;
+          uniform vec2 uTouchPos;
+          uniform float uTouchStrength;
+          uniform float uTouchRadius;
+          uniform float uRippleBand;
+          uniform vec4 uRipple0;
+          uniform vec4 uRipple1;
+          uniform vec4 uRipple2;
+          uniform vec4 uRipple3;
           uniform vec3 uVaporColor;
           uniform float uVaporOpacity;
           varying vec3 vWorldPos;
@@ -349,14 +484,26 @@ function WaveUnderGlowAndVapor({ waveStateRef, palette, isLight }) {
 
           void main() {
             float d = waveDistance(vWorldPos.xz, uPatternIndex, uWavePos);
-            float band = smoothstep(uBandWidth, 0.0, d);
+            float waveBand = smoothstep(uBandWidth, 0.0, d);
+            float touchBand = interactiveActivation(
+              vWorldPos.xz,
+              uTouchPos,
+              uTouchStrength,
+              uTouchRadius,
+              uRipple0,
+              uRipple1,
+              uRipple2,
+              uRipple3,
+              uRippleBand
+            );
+            float band = max(waveBand, touchBand);
             if (band <= 0.001) discard;
 
-            float wisp1 = fbm(vWorldPos.xz * 0.85 + vec2(uTime * 0.4, uTime * 0.22));
-            float wisp2 = fbm(vWorldPos.xz * 1.5 - vec2(uTime * 0.3, uTime * 0.45));
-            float mist = smoothstep(0.28, 0.88, (wisp1 * 0.6 + wisp2 * 0.4));
-            float alpha = band * band * mist * uVaporOpacity;
-            gl_FragColor = vec4(uVaporColor, alpha);
+            float wisp1 = fbm(vWorldPos.xz * 0.85 + vec2(uTime * 0.42, uTime * 0.24));
+            float wisp2 = fbm(vWorldPos.xz * 1.45 - vec2(uTime * 0.32, uTime * 0.48));
+            float mist = smoothstep(0.16, 0.78, (wisp1 * 0.6 + wisp2 * 0.4));
+            float alpha = clamp(pow(band, 1.45) * mist * uVaporOpacity, 0.0, 0.92);
+            gl_FragColor = vec4(uVaporColor * 1.25, alpha);
           }
         `,
       }),
@@ -369,21 +516,46 @@ function WaveUnderGlowAndVapor({ waveStateRef, palette, isLight }) {
     glowMaterial.uniforms.uGlowColor.value.setRGB(...palette.glowAccent);
     vaporMaterial.uniforms.uVaporColor.value.setRGB(...palette.vaporColor);
     vaporMaterial.uniforms.uVaporOpacity.value = palette.vaporOpacity;
-    vaporMaterial.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
+    vaporMaterial.blending = isLight
+      ? THREE.NormalBlending
+      : THREE.AdditiveBlending;
     vaporMaterial.needsUpdate = true;
   }, [glowMaterial, vaporMaterial, palette, isLight]);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     const { patternIndex, wavePos } = waveStateRef.current;
+    const inter = interactionRef.current;
+    const ripples = inter.computedRipples || [];
 
-    glowMaterial.uniforms.uPatternIndex.value = patternIndex;
-    glowMaterial.uniforms.uWavePos.value = wavePos;
-    glowMaterial.uniforms.uTime.value = t;
+    const syncUniforms = (mat) => {
+      mat.uniforms.uPatternIndex.value = patternIndex;
+      mat.uniforms.uWavePos.value = wavePos;
+      mat.uniforms.uTime.value = t;
+      mat.uniforms.uTouchPos.value.set(inter.touchX, inter.touchZ);
+      mat.uniforms.uTouchStrength.value = inter.touchStrength;
 
-    vaporMaterial.uniforms.uPatternIndex.value = patternIndex;
-    vaporMaterial.uniforms.uWavePos.value = wavePos;
-    vaporMaterial.uniforms.uTime.value = t;
+      for (let i = 0; i < MAX_RIPPLES; i++) {
+        const key = `uRipple${i}`;
+        const rp = ripples[i];
+        if (rp) {
+          mat.uniforms[key].value.set(rp.x, rp.z, rp.radius, rp.alpha);
+        } else {
+          mat.uniforms[key].value.set(0, 0, 0, 0);
+        }
+      }
+    };
+
+    syncUniforms(glowMaterial);
+    syncUniforms(vaporMaterial);
+
+    if (touchLightRef.current) {
+      touchLightRef.current.position.set(inter.touchX, 0.3, inter.touchZ);
+      const rippleBoost = ripples.length > 0 ? ripples[0].alpha * 2.5 : 0;
+      touchLightRef.current.intensity =
+        (inter.touchStrength * 3.5 + rippleBoost) *
+        (palette.pointLightIntensity / 4.5);
+    }
 
     if (light1Ref.current && light2Ref.current && light3Ref.current) {
       if (patternIndex === 0 || patternIndex === 1) {
@@ -415,14 +587,12 @@ function WaveUnderGlowAndVapor({ waveStateRef, palette, isLight }) {
 
   return (
     <>
-      {/* Emissive foundation under the tiles */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.15, 0]}>
         <planeGeometry args={[120, 120]} />
         <primitive object={glowMaterial} attach="material" />
       </mesh>
 
-      {/* Atmospheric vapor veil drifting across opened hexagonal seams */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.24, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.25, 0]}>
         <planeGeometry args={[120, 120]} />
         <primitive object={vaporMaterial} attach="material" />
       </mesh>
@@ -451,14 +621,122 @@ function WaveUnderGlowAndVapor({ waveStateRef, palette, isLight }) {
         distance={6.5}
         decay={2}
       />
+      <pointLight
+        ref={touchLightRef}
+        position={[0, 0.3, 0]}
+        color={palette.pointLightColor}
+        intensity={0}
+        distance={6}
+        decay={2}
+      />
     </>
   );
 }
 
-export default function HexagonScene({ theme = "dark" }) {
+export default function HexagonScene({ theme = "dark", isMobile = false }) {
   const waveStateRef = useRef({ patternIndex: 0, wavePos: -20 });
+  const interactionRef = useRef({
+    touchX: 0,
+    touchZ: 0,
+    touchStrength: 0,
+    ripples: [],
+    computedRipples: [],
+    lastMoveAt: 0,
+  });
+
+  const { camera, clock } = useThree();
+  const raycaster = useMemo(() => new THREE.Raycaster(), []);
+  const groundPlane = useMemo(
+    () => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
+    []
+  );
+  const hitPoint = useMemo(() => new THREE.Vector3(), []);
+  const ndc = useMemo(() => new THREE.Vector2(), []);
+
+  useEffect(() => {
+    const projectToGround = (clientX, clientY) => {
+      ndc.set(
+        (clientX / window.innerWidth) * 2 - 1,
+        -(clientY / window.innerHeight) * 2 + 1
+      );
+      raycaster.setFromCamera(ndc, camera);
+      const hit = raycaster.ray.intersectPlane(groundPlane, hitPoint);
+      return hit ? { x: hit.x, z: hit.z } : null;
+    };
+
+    const spawnRipple = (x, z) => {
+      const list = interactionRef.current.ripples;
+      list.unshift({ x, z, startTime: clock.getElapsedTime() });
+      if (list.length > MAX_RIPPLES) list.length = MAX_RIPPLES;
+    };
+
+    const handlePointerDown = (e) => {
+      const pt = projectToGround(e.clientX, e.clientY);
+      if (!pt) return;
+      interactionRef.current.touchX = pt.x;
+      interactionRef.current.touchZ = pt.z;
+      interactionRef.current.touchStrength = 1.0;
+      spawnRipple(pt.x, pt.z);
+    };
+
+    const handlePointerMove = (e) => {
+      const now = performance.now();
+      if (now - interactionRef.current.lastMoveAt < 32) return;
+      interactionRef.current.lastMoveAt = now;
+
+      const pt = projectToGround(e.clientX, e.clientY);
+      if (!pt) return;
+      interactionRef.current.touchX = pt.x;
+      interactionRef.current.touchZ = pt.z;
+      interactionRef.current.touchStrength = Math.max(
+        interactionRef.current.touchStrength,
+        0.75
+      );
+    };
+
+    const handleTouchStart = (e) => {
+      if (e.touches && e.touches.length > 0) {
+        const touch = e.touches[0];
+        const pt = projectToGround(touch.clientX, touch.clientY);
+        if (!pt) return;
+        interactionRef.current.touchX = pt.x;
+        interactionRef.current.touchZ = pt.z;
+        interactionRef.current.touchStrength = 1.0;
+        spawnRipple(pt.x, pt.z);
+      }
+    };
+
+    const handleTouchMove = (e) => {
+      const now = performance.now();
+      if (now - interactionRef.current.lastMoveAt < 32) return;
+      interactionRef.current.lastMoveAt = now;
+
+      if (e.touches && e.touches.length > 0) {
+        const touch = e.touches[0];
+        const pt = projectToGround(touch.clientX, touch.clientY);
+        if (!pt) return;
+        interactionRef.current.touchX = pt.x;
+        interactionRef.current.touchZ = pt.z;
+        interactionRef.current.touchStrength = 0.9;
+      }
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchmove", handleTouchMove);
+    };
+  }, [camera, clock, groundPlane, hitPoint, ndc, raycaster]);
+
   const isLight = theme === "light";
   const palette = isLight ? THEME_PALETTES.light : THEME_PALETTES.dark;
+  const shadowSize = isMobile ? 1024 : 2048;
 
   return (
     <>
@@ -470,8 +748,8 @@ export default function HexagonScene({ theme = "dark" }) {
         position={[-5, 12, -4]}
         intensity={palette.keyIntensity}
         castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={shadowSize}
+        shadow-mapSize-height={shadowSize}
         shadow-camera-near={1}
         shadow-camera-far={35}
         shadow-camera-left={-14}
@@ -483,10 +761,15 @@ export default function HexagonScene({ theme = "dark" }) {
 
       <WaveUnderGlowAndVapor
         waveStateRef={waveStateRef}
+        interactionRef={interactionRef}
         palette={palette}
         isLight={isLight}
       />
-      <HexagonTiles waveStateRef={waveStateRef} palette={palette} />
+      <HexagonTiles
+        waveStateRef={waveStateRef}
+        interactionRef={interactionRef}
+        palette={palette}
+      />
     </>
   );
 }

@@ -6,7 +6,7 @@
   /* Warm Ivory Light Mode - Soothing & Eye-Friendly */
   --bg: #FAF7F2;
   --bg-gradient: radial-gradient(ellipse 75% 55% at 85% 0%, rgba(22, 101, 52, 0.09), transparent 70%);
-  --card-bg: rgba(255, 253, 249, 0.48);
+  --card-bg: rgba(255, 253, 249, 0.28);
   --card-border: rgba(41, 37, 36, 0.08);
   --card-border-hover: rgba(22, 101, 52, 0.4);
   --text: #1C1917;
@@ -19,7 +19,7 @@
   --accent-text: #166534;
   --tag-bg: rgba(41, 37, 36, 0.05);
   --tag-text: #292524;
-  --nav-bg: rgba(250, 247, 242, 0.62);
+  --nav-bg: rgba(250, 247, 242, 0.46);
   --chip-bg: rgba(41, 37, 36, 0.04);
   --chip-border: rgba(41, 37, 36, 0.1);
 }
@@ -28,7 +28,7 @@
   /* Soft Midnight Charcoal Dark Mode */
   --bg: #0A0F14;
   --bg-gradient: radial-gradient(ellipse 75% 55% at 85% 0%, rgba(6, 95, 70, 0.35), transparent 70%);
-  --card-bg: rgba(15, 23, 30, 0.42);
+  --card-bg: rgba(15, 23, 30, 0.24);
   --card-border: rgba(255, 255, 255, 0.08);
   --card-border-hover: rgba(52, 211, 153, 0.4);
   --text: #F3F4F6;
@@ -41,7 +41,7 @@
   --accent-text: #34D399;
   --tag-bg: rgba(255, 255, 255, 0.05);
   --tag-text: #CBD5E1;
-  --nav-bg: rgba(10, 15, 20, 0.58);
+  --nav-bg: rgba(10, 15, 20, 0.42);
   --chip-bg: rgba(255, 255, 255, 0.06);
   --chip-border: rgba(255, 255, 255, 0.12);
 }
@@ -71,8 +71,8 @@ body {
 
 .glass-card {
   background-color: var(--card-bg);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   border: 1px solid var(--card-border);
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
