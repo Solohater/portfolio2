@@ -52,10 +52,10 @@ const THEME_PALETTES = {
     ambientIntensity: 1.5,
     keyIntensity: 0.75,
     glowBase: [0.96, 0.97, 0.99],
-    glowAccent: [0.0, 0.16, 0.95],
-    vaporColor: [0.0, 0.18, 1.0],
+    glowAccent: [0.573, 0.016, 0.741],
+    vaporColor: [0.573, 0.016, 0.741],
     vaporOpacity: 0.88,
-    pointLightColor: "#0033ff",
+    pointLightColor: "#9204bd",
     pointLightIntensity: 6.5,
   },
 };
