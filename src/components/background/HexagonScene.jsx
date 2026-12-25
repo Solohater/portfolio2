@@ -33,6 +33,8 @@ const THEME_PALETTES = {
     bottom: "#020403",
     topRoughness: 0.78,
     topMetalness: 0.14,
+    topEmissive: "#000000",
+    topEmissiveIntensity: 0,
     ambientIntensity: 0.32,
     keyIntensity: 1.3,
     glowBase: [0.005, 0.009, 0.007],
@@ -44,19 +46,21 @@ const THEME_PALETTES = {
   },
   light: {
     bg: "#FFFFFF",
-    side: "#F1F5F9",
+    side: "#E2E8F0",
     top: "#FFFFFF",
-    bottom: "#E2E8F0",
-    topRoughness: 0.72,
-    topMetalness: 0.02,
-    ambientIntensity: 2.1,
-    keyIntensity: 0.55,
-    glowBase: [0.97, 0.98, 0.99],
+    bottom: "#CBD5E1",
+    topRoughness: 0.65,
+    topMetalness: 0.04,
+    topEmissive: "#FFFFFF",
+    topEmissiveIntensity: 0.78,
+    ambientIntensity: 1.2,
+    keyIntensity: 0.75,
+    glowBase: [0.99, 0.99, 0.99],
     glowAccent: [0.027, 0.541, 0.729],
     vaporColor: [0.027, 0.541, 0.729],
-    vaporOpacity: 0.88,
+    vaporOpacity: 0.36,
     pointLightColor: "#078aba",
-    pointLightIntensity: 6.2,
+    pointLightIntensity: 7.0,
   },
 };
 
@@ -229,6 +233,8 @@ function HexagonTiles({ waveStateRef, interactionRef, palette }) {
         color: palette.top,
         roughness: palette.topRoughness,
         metalness: palette.topMetalness,
+        emissive: palette.topEmissive,
+        emissiveIntensity: palette.topEmissiveIntensity,
       }),
       new THREE.MeshStandardMaterial({
         color: palette.bottom,
@@ -244,6 +250,8 @@ function HexagonTiles({ waveStateRef, interactionRef, palette }) {
     materials[1].color.set(palette.top);
     materials[1].roughness = palette.topRoughness;
     materials[1].metalness = palette.topMetalness;
+    materials[1].emissive.set(palette.topEmissive);
+    materials[1].emissiveIntensity = palette.topEmissiveIntensity;
     materials[2].color.set(palette.bottom);
   }, [materials, palette]);
 
