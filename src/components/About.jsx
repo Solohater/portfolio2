@@ -9,7 +9,7 @@ export default function About() {
   const [showFullBio, setShowFullBio] = useState(false);
 
   const stats = [
-    { value: '1/2+', label: 'Year Experience', href: '#experience' },
+    { value: '10', label: 'Months Experience', href: '#experience' },
     { value: '12+', label: 'Projects Shipped', href: '#company-work' },
     { value: '15+', label: 'Technologies', href: '#skills' },
   ];
@@ -23,7 +23,7 @@ export default function About() {
           <span>About Me</span>
         </div>
         <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight" style={{ color: 'var(--text)' }}>
-          Engineering Overview & Philosophy
+          Engineering Overview
         </h2>
       </div>
 

@@ -11,7 +11,9 @@ const COLUMNS = 84;
 const ROWS = 56;
 
 const WAVE_BAND_HALF_WIDTH = 2.3;
-const PATTERN_DURATION = 4.5;
+const SWEEP_DURATION = 5.5; // active wave sweep time
+const PATTERN_PAUSE = 4.5;  // resting pause between patterns
+const PATTERN_DURATION = SWEEP_DURATION + PATTERN_PAUSE;
 const PATTERN_COUNT = 8;
 
 const SWEEP_X = 11.0;
@@ -20,8 +22,8 @@ const SWEEP_DIAG = 12.5;
 const SWEEP_RADIAL = 11.5;
 
 const MAX_RIPPLES = 4;
-const RIPPLE_SPEED = 6.5;
-const RIPPLE_DURATION = 1.8;
+const RIPPLE_SPEED = 4.5;
+const RIPPLE_DURATION = 2.4;
 const RIPPLE_BAND = 1.75;
 const TOUCH_RADIUS = 1.85;
 
@@ -56,10 +58,10 @@ const THEME_PALETTES = {
     ambientIntensity: 1.35,
     keyIntensity: 0.85,
     glowBase: [1.0, 1.0, 1.0],
-    glowAccent: [0.22, 0.58, 1.0],
-    vaporColor: [0.28, 0.64, 1.0],
-    vaporOpacity: 0.95,
-    pointLightColor: "#60a5fa",
+    glowAccent: [0.95, 0.16, 0.36],
+    vaporColor: [0.96, 0.22, 0.42],
+    vaporOpacity: 0.92,
+    pointLightColor: "#f43f5e",
     pointLightIntensity: 8.5,
   },
 };
@@ -145,7 +147,9 @@ const NOISE_GLSL = `
 function computeWaveState(elapsedTime) {
   const totalCycle = elapsedTime / PATTERN_DURATION;
   const patternIndex = Math.floor(totalCycle) % PATTERN_COUNT;
-  const progress = totalCycle - Math.floor(totalCycle);
+  const elapsedInPattern = (totalCycle - Math.floor(totalCycle)) * PATTERN_DURATION;
+  // Sweep across during SWEEP_DURATION, then hold at rest during PATTERN_PAUSE
+  const progress = Math.min(1, elapsedInPattern / SWEEP_DURATION);
 
   let wavePos = 0;
   switch (patternIndex) {
@@ -509,8 +513,8 @@ function WaveUnderGlowAndVapor({
             float band = max(waveBand, touchBand);
             if (band <= 0.001) discard;
 
-            float wisp1 = fbm(vWorldPos.xz * 0.85 + vec2(uTime * 0.42, uTime * 0.24));
-            float wisp2 = fbm(vWorldPos.xz * 1.45 - vec2(uTime * 0.32, uTime * 0.48));
+            float wisp1 = fbm(vWorldPos.xz * 0.85 + vec2(uTime * 0.22, uTime * 0.14));
+            float wisp2 = fbm(vWorldPos.xz * 1.45 - vec2(uTime * 0.18, uTime * 0.25));
             float mist = smoothstep(0.16, 0.78, (wisp1 * 0.6 + wisp2 * 0.4));
             float alpha = clamp(pow(band, 1.25) * mist * uVaporOpacity, 0.0, 0.96);
             gl_FragColor = vec4(uVaporColor * 1.45, alpha);
