@@ -63,24 +63,114 @@ body {
   overflow-x: hidden;
 }
 
-/* Glass & Card Utilities matching Mockup */
+/* Glass & Card Utilities — solid glass at rest; wave fragments handled by canvas shards */
+/* Individual Hexagonal Header Tiles */
+.hex-tile-btn {
+  clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+  background-color: var(--card-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  will-change: translate, scale;
+  transition: background-color 0.25s ease, color 0.2s ease, filter 0.25s ease;
+}
+
+.hex-tile-btn:hover,
+.hex-tile-btn:focus-visible {
+  filter: drop-shadow(0 0 8px var(--accent-subtle));
+  text-shadow: 0 0 0.5px currentColor;
+}
+
+.hex-tile-icon {
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  background-color: var(--card-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  will-change: translate, scale;
+  transition: background-color 0.25s ease, filter 0.25s ease;
+}
+
+.hex-tile-icon:hover,
+.hex-tile-icon:focus-visible {
+  filter: drop-shadow(0 0 8px var(--accent-subtle));
+}
+
+.glass-nav,
+.glass-card,
+footer {
+  position: relative;
+  isolation: isolate;
+}
+
 .glass-nav {
   background-color: var(--nav-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--card-border);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.22);
+  transition: background-color 0.35s ease, backdrop-filter 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
-.glass-card {
+.glass-nav:hover,
+.glass-nav:focus-within {
+  background-color: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: var(--card-border);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.22) !important;
+}
+
+.glass-card,
+footer {
+  background-color: var(--card-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: var(--card-border);
+  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.22);
+  transition: background-color 0.35s ease, backdrop-filter 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.glass-card:hover,
+.glass-card:focus-within,
+.glass-card:active,
+footer:hover,
+footer:focus-within {
+  border-color: var(--card-border-hover);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.25);
+}
+
+/* Bolder, sharper text when hovering or using a card/nav */
+.glass-card:hover,
+.glass-card:focus-within,
+.glass-card:active,
+.glass-nav:hover,
+.glass-nav:focus-within {
+  --text-muted: var(--text);
+  --text-subtle: var(--text);
+  text-shadow: 0 0 0.55px currentColor;
+}
+
+.glass-card:hover p,
+.glass-card:focus-within p,
+.glass-card:hover li,
+.glass-card:focus-within li,
+.glass-card:hover label,
+.glass-card:focus-within label,
+.glass-nav:hover a,
+.glass-nav:focus-within a {
+  font-weight: 600;
+}
+
+a.glass-card,
+button.glass-card {
   background-color: var(--card-bg);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
   border: 1px solid var(--card-border);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.glass-card:hover {
-  border-color: var(--card-border-hover);
+[data-card-shards-hidden="true"] {
+  opacity: 0 !important;
+  transition: none !important;
 }
 
 .glass-input {

@@ -3,29 +3,21 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-
-const TILE_RADIUS = 0.24;
-const SPACING_RADIUS = 0.256;
-const TILE_HEIGHT = 0.28;
-const COLUMNS = 84;
-const ROWS = 56;
-
-const WAVE_BAND_HALF_WIDTH = 2.3;
-const SWEEP_DURATION = 5.5; // active wave sweep time
-const PATTERN_PAUSE = 4.5;  // resting pause between patterns
-const PATTERN_DURATION = SWEEP_DURATION + PATTERN_PAUSE;
-const PATTERN_COUNT = 8;
-
-const SWEEP_X = 11.0;
-const SWEEP_Z = 7.0;
-const SWEEP_DIAG = 12.5;
-const SWEEP_RADIAL = 11.5;
-
-const MAX_RIPPLES = 4;
-const RIPPLE_SPEED = 4.5;
-const RIPPLE_DURATION = 2.4;
-const RIPPLE_BAND = 1.75;
-const TOUCH_RADIUS = 1.85;
+import {
+  MAX_RIPPLES,
+  RIPPLE_BAND,
+  RIPPLE_DURATION,
+  RIPPLE_SPEED,
+  TILE_GRID,
+  TILE_HEIGHT,
+  TILE_RADIUS,
+  TOUCH_RADIUS,
+  WAVE_BAND_HALF_WIDTH,
+  computeTileMotion,
+  computeWaveState,
+  getWaveDistance,
+  sharedWaveSync,
+} from "./waveSync";
 
 const THEME_PALETTES = {
   dark: {
@@ -144,72 +136,6 @@ const NOISE_GLSL = `
   }
 `;
 
-function computeWaveState(elapsedTime) {
-  const totalCycle = elapsedTime / PATTERN_DURATION;
-  const patternIndex = Math.floor(totalCycle) % PATTERN_COUNT;
-  const elapsedInPattern = (totalCycle - Math.floor(totalCycle)) * PATTERN_DURATION;
-  // Sweep across during SWEEP_DURATION, then hold at rest during PATTERN_PAUSE
-  const progress = Math.min(1, elapsedInPattern / SWEEP_DURATION);
-
-  let wavePos = 0;
-  switch (patternIndex) {
-    case 0:
-      wavePos = THREE.MathUtils.lerp(-SWEEP_Z, SWEEP_Z, progress);
-      break;
-    case 1:
-      wavePos = THREE.MathUtils.lerp(SWEEP_Z, -SWEEP_Z, progress);
-      break;
-    case 2:
-      wavePos = THREE.MathUtils.lerp(-SWEEP_X, SWEEP_X, progress);
-      break;
-    case 3:
-      wavePos = THREE.MathUtils.lerp(SWEEP_X, -SWEEP_X, progress);
-      break;
-    case 4:
-      wavePos = THREE.MathUtils.lerp(-SWEEP_DIAG, SWEEP_DIAG, progress);
-      break;
-    case 5:
-      wavePos = THREE.MathUtils.lerp(-SWEEP_DIAG, SWEEP_DIAG, progress);
-      break;
-    case 6:
-      wavePos = THREE.MathUtils.lerp(
-        -WAVE_BAND_HALF_WIDTH,
-        SWEEP_RADIAL,
-        progress
-      );
-      break;
-    case 7:
-    default:
-      wavePos = THREE.MathUtils.lerp(
-        SWEEP_RADIAL,
-        -WAVE_BAND_HALF_WIDTH,
-        progress
-      );
-      break;
-  }
-
-  return { patternIndex, wavePos };
-}
-
-function getWaveDistance(x, z, patternIndex, wavePos) {
-  switch (patternIndex) {
-    case 0:
-    case 1:
-      return Math.abs(z - wavePos);
-    case 2:
-    case 3:
-      return Math.abs(x - wavePos);
-    case 4:
-      return Math.abs((x + z) * Math.SQRT1_2 - wavePos);
-    case 5:
-      return Math.abs((-x + z) * Math.SQRT1_2 - wavePos);
-    case 6:
-    case 7:
-    default:
-      return Math.abs(Math.hypot(x, z) - wavePos);
-  }
-}
-
 function HexagonTiles({ waveStateRef, interactionRef, palette, isLight }) {
   const meshRef = useRef(null);
 
@@ -259,34 +185,25 @@ function HexagonTiles({ waveStateRef, interactionRef, palette, isLight }) {
     materials[2].color.set(palette.bottom);
   }, [materials, palette]);
 
-  const tiles = useMemo(() => {
-    const horizontalSpacing = SPACING_RADIUS * 1.5;
-    const verticalSpacing = SPACING_RADIUS * Math.sqrt(3);
-    const totalWidth = (COLUMNS - 1) * horizontalSpacing;
-    const totalDepth = (ROWS - 1) * verticalSpacing;
-
-    const list = [];
-    for (let col = 0; col < COLUMNS; col++) {
-      const colOffset = col % 2 === 0 ? 0 : verticalSpacing / 2;
-      for (let row = 0; row < ROWS; row++) {
-        const x = col * horizontalSpacing - totalWidth / 2;
-        const z = row * verticalSpacing + colOffset - totalDepth / 2;
-        list.push({ x, z });
-      }
-    }
-    return list;
-  }, []);
+  const tiles = TILE_GRID;
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     const mesh = meshRef.current;
     if (!mesh) return;
+
+    camera.updateMatrixWorld();
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
 
     const t = clock.getElapsedTime();
     const { patternIndex, wavePos } = computeWaveState(t);
     waveStateRef.current.patternIndex = patternIndex;
     waveStateRef.current.wavePos = wavePos;
+    sharedWaveSync.patternIndex = patternIndex;
+    sharedWaveSync.wavePos = wavePos;
+    sharedWaveSync.camera = camera;
+    sharedWaveSync.isLight = isLight;
 
     // Decay touch trail and advance expanding ripples
     const inter = interactionRef.current;
@@ -302,11 +219,15 @@ function HexagonTiles({ waveStateRef, interactionRef, palette, isLight }) {
       }
     }
     inter.computedRipples = activeRipples;
+    sharedWaveSync.activeRipples = activeRipples;
 
     const hasTouch = inter.touchStrength > 0.005;
     const tx = inter.touchX;
     const tz = inter.touchZ;
     const tStr = inter.touchStrength;
+    sharedWaveSync.touchX = tx;
+    sharedWaveSync.touchZ = tz;
+    sharedWaveSync.touchStrength = tStr;
 
     for (let i = 0; i < tiles.length; i++) {
       const { x, z } = tiles[i];
@@ -338,10 +259,7 @@ function HexagonTiles({ waveStateRef, interactionRef, palette, isLight }) {
         }
       }
 
-      const lift = activation * 0.36;
-      // In light mode, touch edge-to-edge at rest so the grid is invisible until tiles move
-      const baseScale = isLight ? 1.068 : 1.0;
-      const scaleXZ = baseScale - activation * (isLight ? 0.22 : 0.15);
+      const { lift, scaleXZ } = computeTileMotion(activation, isLight);
 
       dummy.position.set(x, lift, z);
       dummy.rotation.set(0, Math.PI / 6, 0);

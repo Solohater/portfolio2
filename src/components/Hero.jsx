@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Download } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { personalInfo } from '@/data/portfolioData';
@@ -13,26 +13,52 @@ const floatingTags = [
   "PostgreSQL", "TypeScript", "JavaScript", "Tailwind CSS", "Node.js"
 ];
 
+const heroSlides = [
+  { src: '/images/hero-architect.jpeg', alt: 'Yoseph Ayalew portrait', position: '50% 22%' },
+  { src: '/images/hero-gallery/photo-1.jpg', alt: 'Yoseph Ayalew collaborating with colleagues at a table', position: '50% 50%' },
+  { src: '/images/hero-gallery/photo-2.jpg', alt: 'Yoseph Ayalew working at a dual-monitor workstation', position: '50% 50%' },
+  { src: '/images/hero-gallery/photo-3.jpg', alt: 'Yoseph Ayalew working on a laptop in a cafe', position: '50% 50%' },
+  { src: '/images/hero-gallery/photo-4.jpg', alt: 'Yoseph Ayalew presenting to colleagues in a meeting', position: '50% 50%' },
+  { src: '/images/hero-gallery/photo-5.jpg', alt: 'Yoseph Ayalew in an office portrait', position: '50% 22%' },
+];
+
+const SLIDE_INTERVAL = 5000;
+const SLIDE_FADE_DURATION = 0.7;
+const SLIDE_SETTLE_DELAY = 800;
+
 export default function Hero() {
   const { theme, mounted } = useTheme();
   const profileAreaRef = useRef(null);
-  const [radius, setRadius] = useState(132);
+  const cardRef = useRef(null);
+  const frameRef = useRef(null);
+  const snapshotTimerRef = useRef(null);
+  const didMountRef = useRef(false);
+  const [frameRadii, setFrameRadii] = useState({ x: 175, y: 160 });
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const compute = () => {
       const area = profileAreaRef.current;
       if (!area) return;
+      const frame = frameRef.current;
       const areaWidth = area.offsetWidth;
-      // Align floating tags directly around the single profile circle
-      const computedRadius = Math.min(
-        140,
-        Math.max(115, (areaWidth * 0.32))
-      );
-      setRadius(computedRadius);
+      const frameWidth = frame
+        ? frame.offsetWidth
+        : Math.min(300, areaWidth - 24);
+      const frameHeight = frame ? frame.offsetHeight : frameWidth * 0.75;
+      const xInset = areaWidth < 380 ? 54 : 44;
+      setFrameRadii({
+        x: Math.min(frameWidth / 2 + 12, Math.max(88, areaWidth / 2 - xInset)),
+        y: frameHeight / 2 + 34,
+      });
     };
     compute();
     const ro = new ResizeObserver(compute);
     if (profileAreaRef.current) ro.observe(profileAreaRef.current);
+    if (frameRef.current) ro.observe(frameRef.current);
     window.addEventListener("resize", compute);
     return () => {
       ro.disconnect();
@@ -40,12 +66,43 @@ export default function Hero() {
     };
   }, []);
 
-  const currentHeroImage = '/images/hero-architect.jpeg';
+  useEffect(() => {
+    if (prefersReducedMotion || isHovered || isFocused) return undefined;
+    const intervalId = window.setInterval(() => {
+      setActiveSlide((index) => (index + 1) % heroSlides.length);
+    }, SLIDE_INTERVAL);
+    return () => window.clearInterval(intervalId);
+  }, [prefersReducedMotion, isHovered, isFocused]);
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return undefined;
+    }
+    if (snapshotTimerRef.current) {
+      window.clearTimeout(snapshotTimerRef.current);
+    }
+    snapshotTimerRef.current = window.setTimeout(() => {
+      snapshotTimerRef.current = null;
+      const card = cardRef.current;
+      if (card) {
+        card.dispatchEvent(
+          new CustomEvent('card-snapshot-change', { bubbles: true })
+        );
+      }
+    }, SLIDE_SETTLE_DELAY);
+    return () => {
+      if (snapshotTimerRef.current) {
+        window.clearTimeout(snapshotTimerRef.current);
+        snapshotTimerRef.current = null;
+      }
+    };
+  }, [activeSlide]);
 
   return (
     <section id="hero" className="relative min-h-[90vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-16">
       {/* Primary Hero Container Box */}
-      <div className="max-w-5xl xl:max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-12 z-10 glass-card rounded-3xl p-6 sm:p-10 lg:p-12 shadow-xl relative overflow-hidden">
+      <div ref={cardRef} className="max-w-5xl xl:max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-12 z-10 glass-card rounded-3xl p-6 sm:p-10 lg:p-12 shadow-xl relative overflow-hidden">
         
         {/* Left Intro / Text Content */}
         <div className="flex flex-col gap-4 sm:gap-5 text-center lg:text-left justify-center w-full max-w-lg mx-auto lg:mx-0">
@@ -166,41 +223,73 @@ export default function Hero() {
         <div
           className="flex items-center justify-center relative w-full h-[360px] sm:h-[400px] lg:h-[430px] max-w-[430px] mx-auto select-none"
           ref={profileAreaRef}
+          role="group"
+          aria-roledescription="carousel"
+          aria-label="Hero photo slideshow"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocus={() => setIsFocused(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setIsFocused(false);
+            }
+          }}
         >
           {/* The Single Profile Circle — zero extra outer rings, zero shadow rings */}
           <motion.div
+            ref={frameRef}
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3, duration: 0.5 }}
-            className="relative w-56 h-56 sm:w-64 sm:h-64 lg:w-68 lg:h-68 rounded-full overflow-hidden z-10 border-2"
+            className="relative w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[370px] aspect-[4/3] rounded-[2rem] overflow-hidden z-10 border-2 shadow-xl"
             style={{
               borderColor: 'var(--card-border-hover)',
             }}
           >
-            <Image
-              src={currentHeroImage}
-              alt="Yoseph Ayalew"
-              fill
-              className="object-cover object-[50%_22%] scale-100"
-              priority
-            />
+            {heroSlides.map((slide, index) => {
+              const isActive = index === activeSlide;
+              return (
+                <motion.div
+                  key={slide.src}
+                  className="absolute inset-0"
+                  initial={false}
+                  animate={{ opacity: isActive ? 1 : 0 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : SLIDE_FADE_DURATION,
+                    ease: 'easeInOut',
+                  }}
+                  style={{ zIndex: isActive ? 1 : 0 }}
+                  aria-hidden={!isActive}
+                >
+                  <Image
+                    src={slide.src}
+                    alt={slide.alt}
+                    fill
+                    sizes="(min-width: 1024px) 370px, (min-width: 640px) 340px, 300px"
+                    className="object-cover"
+                    style={{ objectPosition: slide.position }}
+                    priority={index === 0}
+                  />
+                </motion.div>
+              );
+            })}
           </motion.div>
 
-          {/* Floating Skill Tags directly around the single circle */}
+          {/* Floating Skill Tags directly around the frame */}
           {floatingTags.map((tag, i) => {
             const angle = (i / floatingTags.length) * 360 - 90;
-            const x = Math.cos((angle * Math.PI) / 180) * radius;
-            const y = Math.sin((angle * Math.PI) / 180) * radius;
+            const x = Math.cos((angle * Math.PI) / 180) * frameRadii.x;
+            const y = Math.sin((angle * Math.PI) / 180) * frameRadii.y;
             return (
               <motion.div
                 key={tag}
-                className="absolute top-1/2 left-1/2 pointer-events-none z-20"
+                className="absolute inset-0 pointer-events-none z-20 flex items-center justify-center"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.6 + i * 0.08 }}
               >
                 <motion.div
-                  className="absolute w-0 h-0"
+                  className="relative"
                   animate={{
                     x: [x, x + (i % 2 === 0 ? 3 : -3), x],
                     y: [y, y + (i % 2 === 0 ? -4 : 4), y]
@@ -213,9 +302,8 @@ export default function Hero() {
                   }}
                 >
                   <span
-                    className="absolute left-0 top-0 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold glass-card whitespace-nowrap transition-all duration-300 pointer-events-auto hover:scale-110 shadow-md border cursor-default"
+                    className="block px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold glass-card whitespace-nowrap transition-all duration-300 pointer-events-auto hover:scale-110 shadow-md border cursor-default"
                     style={{
-                      transform: `translate(-50%, -50%)`,
                       borderColor: 'var(--card-border)',
                       color: 'var(--text)',
                       background: 'var(--card-bg)',

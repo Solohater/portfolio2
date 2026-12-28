@@ -2,6 +2,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeContext';
 import PortfolioBackground from '@/components/background/PortfolioBackground';
+import CardShards from '@/components/CardShards';
 
 const displayFont = localFont({
   src: [
@@ -49,6 +50,7 @@ export default function RootLayout({ children }) {
           <PortfolioBackground />
           <div className="relative z-10">
             {children}
+            <CardShards />
           </div>
         </ThemeProvider>
       </body>
