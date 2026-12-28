@@ -66,7 +66,9 @@ export function computeWaveState(elapsedTime) {
   const patternIndex = Math.floor(totalCycle) % PATTERN_COUNT;
   const elapsedInPattern =
     (totalCycle - Math.floor(totalCycle)) * PATTERN_DURATION;
-  const progress = Math.min(1, elapsedInPattern / SWEEP_DURATION);
+  const rawProgress = Math.min(1, elapsedInPattern / SWEEP_DURATION);
+  // Smoothstep easing so waves accelerate and decelerate smoothly
+  const progress = rawProgress * rawProgress * (3 - 2 * rawProgress);
 
   let wavePos = 0;
   switch (patternIndex) {

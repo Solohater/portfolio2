@@ -187,15 +187,52 @@ function HexagonTiles({ waveStateRef, interactionRef, palette, isLight }) {
 
   const tiles = TILE_GRID;
 
-  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const prevActivations = useMemo(
+    () => new Float32Array(tiles.length),
+    [tiles.length]
+  );
 
-  useFrame(({ clock, camera }) => {
+  // Precomputed 30-deg Y-rotation constants for fast direct instanceMatrix writes
+  const cos30 = Math.cos(Math.PI / 6);
+  const sin30 = Math.sin(Math.PI / 6);
+
+  // Initialize resting matrices once on mount
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const arr = mesh.instanceMatrix.array;
+    for (let i = 0; i < tiles.length; i++) {
+      const { x, z } = tiles[i];
+      const base = i * 16;
+      arr[base] = cos30;
+      arr[base + 1] = 0;
+      arr[base + 2] = -sin30;
+      arr[base + 3] = 0;
+      arr[base + 4] = 0;
+      arr[base + 5] = 1;
+      arr[base + 6] = 0;
+      arr[base + 7] = 0;
+      arr[base + 8] = sin30;
+      arr[base + 9] = 0;
+      arr[base + 10] = cos30;
+      arr[base + 11] = 0;
+      arr[base + 12] = x;
+      arr[base + 13] = 0;
+      arr[base + 14] = z;
+      arr[base + 15] = 1;
+      prevActivations[i] = 0;
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  }, [tiles, prevActivations, cos30, sin30]);
+
+  useFrame(({ clock, camera }, rawDelta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
 
     camera.updateMatrixWorld();
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
 
+    const delta = Math.min(rawDelta || 0.016, 0.05);
     const t = clock.getElapsedTime();
     const { patternIndex, wavePos } = computeWaveState(t);
     waveStateRef.current.patternIndex = patternIndex;
@@ -205,9 +242,9 @@ function HexagonTiles({ waveStateRef, interactionRef, palette, isLight }) {
     sharedWaveSync.camera = camera;
     sharedWaveSync.isLight = isLight;
 
-    // Decay touch trail and advance expanding ripples
+    // Frame-rate independent touch decay and ripple progression
     const inter = interactionRef.current;
-    inter.touchStrength = Math.max(0, inter.touchStrength - 0.035);
+    inter.touchStrength = Math.max(0, inter.touchStrength - delta * 2.1);
     const activeRipples = [];
     for (let r = 0; r < inter.ripples.length; r++) {
       const rp = inter.ripples[r];
@@ -229,22 +266,26 @@ function HexagonTiles({ waveStateRef, interactionRef, palette, isLight }) {
     sharedWaveSync.touchZ = tz;
     sharedWaveSync.touchStrength = tStr;
 
+    const smoothFactor = 1 - Math.exp(-delta * 16);
+    const arr = mesh.instanceMatrix.array;
+    let anyChanged = false;
+
     for (let i = 0; i < tiles.length; i++) {
       const { x, z } = tiles[i];
       const dist = getWaveDistance(x, z, patternIndex, wavePos);
 
-      let activation = 0;
+      let targetAct = 0;
 
       if (dist < WAVE_BAND_HALF_WIDTH) {
         const norm = dist / WAVE_BAND_HALF_WIDTH;
-        activation = Math.pow(Math.cos(norm * (Math.PI / 2)), 2);
+        targetAct = Math.pow(Math.cos(norm * (Math.PI / 2)), 2);
       }
 
       if (hasTouch) {
         const td = Math.hypot(x - tx, z - tz);
         if (td < TOUCH_RADIUS) {
           const tAct = Math.pow(1 - td / TOUCH_RADIUS, 2) * tStr;
-          if (tAct > activation) activation = tAct;
+          if (tAct > targetAct) targetAct = tAct;
         }
       }
 
@@ -255,20 +296,36 @@ function HexagonTiles({ waveStateRef, interactionRef, palette, isLight }) {
           const rAct =
             Math.pow(Math.cos((rd / RIPPLE_BAND) * (Math.PI / 2)), 2) *
             rp.alpha;
-          if (rAct > activation) activation = rAct;
+          if (rAct > targetAct) targetAct = rAct;
         }
       }
 
-      const { lift, scaleXZ } = computeTileMotion(activation, isLight);
+      const prevAct = prevActivations[i];
+      if (targetAct < 0.0005 && prevAct < 0.0005) {
+        continue;
+      }
 
-      dummy.position.set(x, lift, z);
-      dummy.rotation.set(0, Math.PI / 6, 0);
-      dummy.scale.set(scaleXZ, 1, scaleXZ);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+      const smoothed =
+        targetAct < 0.0005 && prevAct < 0.002
+          ? 0
+          : prevAct + (targetAct - prevAct) * smoothFactor;
+      prevActivations[i] = smoothed;
+      anyChanged = true;
+
+      const { lift, scaleXZ } = computeTileMotion(smoothed, isLight);
+      const base = i * 16;
+      const c = cos30 * scaleXZ;
+      const s = sin30 * scaleXZ;
+      arr[base] = c;
+      arr[base + 2] = -s;
+      arr[base + 8] = s;
+      arr[base + 10] = c;
+      arr[base + 13] = lift;
     }
 
-    mesh.instanceMatrix.needsUpdate = true;
+    if (anyChanged) {
+      mesh.instanceMatrix.needsUpdate = true;
+    }
   });
 
   return (
