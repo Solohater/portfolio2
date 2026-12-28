@@ -217,7 +217,11 @@ export default function Navbar() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 lg:px-8 py-3.5 transition-all">
-      <div ref={rowRef} className="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-24 hex-header-backdrop"
+      />
+      <div ref={rowRef} className="relative z-10 max-w-5xl mx-auto flex items-center justify-between gap-2">
         {renderItem('logo')}
 
         <nav className="hidden md:flex items-center gap-1.5">
