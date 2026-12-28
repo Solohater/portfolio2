@@ -138,21 +138,30 @@ async function inlineSubtree(source, clone, baseUrl, dimensions) {
         : "";
 
       if (src.tagName === "IMG" || dst.tagName === "IMG") {
+        const isInvisible =
+          computed.opacity === "0" ||
+          computed.visibility === "hidden" ||
+          computed.display === "none";
         const srcUrl = src.currentSrc || src.src;
         dst.removeAttribute("srcset");
-        dst.setAttribute("loading", "eager");
-        dst.setAttribute("decoding", "sync");
-        if (srcUrl) {
-          tasks.push(
-            fetchAsDataUrl(srcUrl).then((dataUrl) => {
-              if (dataUrl) dst.setAttribute("src", dataUrl);
-              else {
-                dst.removeAttribute("src");
-                dst.setAttribute("data-snapshot-missing", "true");
-                if (dst.style) dst.style.visibility = "hidden";
-              }
-            })
-          );
+        if (isInvisible) {
+          dst.removeAttribute("src");
+          if (dst.style) dst.style.visibility = "hidden";
+        } else {
+          dst.setAttribute("loading", "eager");
+          dst.setAttribute("decoding", "sync");
+          if (srcUrl) {
+            tasks.push(
+              fetchAsDataUrl(srcUrl).then((dataUrl) => {
+                if (dataUrl) dst.setAttribute("src", dataUrl);
+                else {
+                  dst.removeAttribute("src");
+                  dst.setAttribute("data-snapshot-missing", "true");
+                  if (dst.style) dst.style.visibility = "hidden";
+                }
+              })
+            );
+          }
         }
       }
 

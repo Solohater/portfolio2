@@ -233,8 +233,10 @@ export default function CardShards() {
       card.dirty = true;
       card.lazyDirty = true;
       card.failed = false;
-      freeSnapshot(card);
-      setHidden(card, false);
+      // If currently mid-wave (hidden), keep existing snapshot until wave ends to avoid flicker
+      if (!card.hidden) {
+        freeSnapshot(card);
+      }
     };
 
     const scheduleDirty = (card) => {
@@ -438,7 +440,11 @@ export default function CardShards() {
           needsScan = true;
         }
         const cardEl = getTopLevelCard(mutation.target);
-        if (cardEl && state.cards.has(cardEl)) {
+        if (
+          cardEl &&
+          state.cards.has(cardEl) &&
+          !cardEl.hasAttribute("data-card-snapshot-manual")
+        ) {
           dirtyEls.add(cardEl);
         }
       }

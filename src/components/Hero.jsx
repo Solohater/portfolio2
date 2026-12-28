@@ -8,11 +8,6 @@ import { Download } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { personalInfo } from '@/data/portfolioData';
 
-const floatingTags = [
-  "Java", "Vert.x", "Angular", "React", "Next.js",
-  "PostgreSQL", "TypeScript", "JavaScript", "Tailwind CSS", "Node.js"
-];
-
 const heroSlides = [
   { src: '/images/hero-architect.jpeg', alt: 'Yoseph Ayalew portrait', position: '50% 22%' },
   { src: '/images/hero-gallery/photo-1.jpg', alt: 'Yoseph Ayalew collaborating with colleagues at a table', position: '50% 50%' },
@@ -23,53 +18,35 @@ const heroSlides = [
 ];
 
 const SLIDE_INTERVAL = 5000;
-const SLIDE_FADE_DURATION = 0.7;
-const SLIDE_SETTLE_DELAY = 800;
+const SLIDE_FADE_DURATION = 0.85;
+const SLIDE_SETTLE_DELAY = 950;
 
 export default function Hero() {
-  const { theme, mounted } = useTheme();
-  const profileAreaRef = useRef(null);
   const cardRef = useRef(null);
-  const frameRef = useRef(null);
   const snapshotTimerRef = useRef(null);
   const didMountRef = useRef(false);
-  const [frameRadii, setFrameRadii] = useState({ x: 175, y: 160 });
-  const [activeSlide, setActiveSlide] = useState(0);
+  const [slideState, setSlideState] = useState({ active: 0, outgoing: null });
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
+  const activeSlide = slideState.active;
+  const outgoingSlide = slideState.outgoing;
+
+  // Preload next slide in background so transitions never blank
   useEffect(() => {
-    const compute = () => {
-      const area = profileAreaRef.current;
-      if (!area) return;
-      const frame = frameRef.current;
-      const areaWidth = area.offsetWidth;
-      const frameWidth = frame
-        ? frame.offsetWidth
-        : Math.min(300, areaWidth - 24);
-      const frameHeight = frame ? frame.offsetHeight : frameWidth * 0.75;
-      const xInset = areaWidth < 380 ? 54 : 44;
-      setFrameRadii({
-        x: Math.min(frameWidth / 2 + 12, Math.max(88, areaWidth / 2 - xInset)),
-        y: frameHeight / 2 + 34,
-      });
-    };
-    compute();
-    const ro = new ResizeObserver(compute);
-    if (profileAreaRef.current) ro.observe(profileAreaRef.current);
-    if (frameRef.current) ro.observe(frameRef.current);
-    window.addEventListener("resize", compute);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", compute);
-    };
-  }, []);
+    const nextIdx = (activeSlide + 1) % heroSlides.length;
+    const img = new window.Image();
+    img.src = heroSlides[nextIdx].src;
+  }, [activeSlide]);
 
   useEffect(() => {
     if (prefersReducedMotion || isHovered || isFocused) return undefined;
     const intervalId = window.setInterval(() => {
-      setActiveSlide((index) => (index + 1) % heroSlides.length);
+      setSlideState((prev) => ({
+        active: (prev.active + 1) % heroSlides.length,
+        outgoing: prev.active,
+      }));
     }, SLIDE_INTERVAL);
     return () => window.clearInterval(intervalId);
   }, [prefersReducedMotion, isHovered, isFocused]);
@@ -84,6 +61,9 @@ export default function Hero() {
     }
     snapshotTimerRef.current = window.setTimeout(() => {
       snapshotTimerRef.current = null;
+      setSlideState((prev) =>
+        prev.outgoing === null ? prev : { ...prev, outgoing: null }
+      );
       const card = cardRef.current;
       if (card) {
         card.dispatchEvent(
@@ -102,7 +82,11 @@ export default function Hero() {
   return (
     <section id="hero" className="relative min-h-[90vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-16">
       {/* Primary Hero Container Box */}
-      <div ref={cardRef} className="max-w-5xl xl:max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-12 z-10 glass-card rounded-3xl p-6 sm:p-10 lg:p-12 shadow-xl relative overflow-hidden">
+      <div
+        ref={cardRef}
+        data-card-snapshot-manual="true"
+        className="max-w-5xl xl:max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-12 z-10 glass-card rounded-3xl p-6 sm:p-10 lg:p-12 shadow-xl relative overflow-hidden"
+      >
         
         {/* Left Intro / Text Content */}
         <div className="flex flex-col gap-4 sm:gap-5 text-center lg:text-left justify-center w-full max-w-lg mx-auto lg:mx-0">
@@ -219,10 +203,9 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Right Column: Single Clean Circle Avatar with Floating Skill Badges (NO DOUBLE CIRCLE) */}
+        {/* Right Column: Clean Editorial Photo Slideshow Frame */}
         <div
-          className="flex items-center justify-center relative w-full h-[360px] sm:h-[400px] lg:h-[430px] max-w-[430px] mx-auto select-none"
-          ref={profileAreaRef}
+          className="flex items-center justify-center relative w-full mx-auto select-none"
           role="group"
           aria-roledescription="carousel"
           aria-label="Hero photo slideshow"
@@ -235,86 +218,45 @@ export default function Hero() {
             }
           }}
         >
-          {/* The Single Profile Circle — zero extra outer rings, zero shadow rings */}
           <motion.div
-            ref={frameRef}
-            initial={{ opacity: 0, scale: 0.6 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.3, duration: 0.5 }}
-            className="relative w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[370px] aspect-[4/3] rounded-[2rem] overflow-hidden z-10 border-2 shadow-xl"
+            transition={{ delay: 0.25, duration: 0.5 }}
+            className="relative w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[440px] aspect-[4/3] rounded-[2rem] overflow-hidden z-10 border-2 shadow-xl"
             style={{
               borderColor: 'var(--card-border-hover)',
             }}
           >
-            {heroSlides.map((slide, index) => {
-              const isActive = index === activeSlide;
-              return (
-                <motion.div
-                  key={slide.src}
-                  className="absolute inset-0"
-                  initial={false}
-                  animate={{ opacity: isActive ? 1 : 0 }}
-                  transition={{
-                    duration: prefersReducedMotion ? 0 : SLIDE_FADE_DURATION,
-                    ease: 'easeInOut',
-                  }}
-                  style={{ zIndex: isActive ? 1 : 0 }}
-                  aria-hidden={!isActive}
-                >
-                  <Image
-                    src={slide.src}
-                    alt={slide.alt}
-                    fill
-                    sizes="(min-width: 1024px) 370px, (min-width: 640px) 340px, 300px"
-                    className="object-cover"
-                    style={{ objectPosition: slide.position }}
-                    priority={index === 0}
-                  />
-                </motion.div>
-              );
-            })}
-          </motion.div>
-
-          {/* Floating Skill Tags directly around the frame */}
-          {floatingTags.map((tag, i) => {
-            const angle = (i / floatingTags.length) * 360 - 90;
-            const x = Math.cos((angle * Math.PI) / 180) * frameRadii.x;
-            const y = Math.sin((angle * Math.PI) / 180) * frameRadii.y;
-            return (
-              <motion.div
-                key={tag}
-                className="absolute inset-0 pointer-events-none z-20 flex items-center justify-center"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 + i * 0.08 }}
-              >
-                <motion.div
-                  className="relative"
-                  animate={{
-                    x: [x, x + (i % 2 === 0 ? 3 : -3), x],
-                    y: [y, y + (i % 2 === 0 ? -4 : 4), y]
-                  }}
-                  transition={{
-                    duration: 3.5 + (i % 3),
-                    repeat: Infinity,
-                    delay: i * 0.2,
-                    ease: "easeInOut"
-                  }}
-                >
-                  <span
-                    className="block px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold glass-card whitespace-nowrap transition-all duration-300 pointer-events-auto hover:scale-110 shadow-md border cursor-default"
-                    style={{
-                      borderColor: 'var(--card-border)',
-                      color: 'var(--text)',
-                      background: 'var(--card-bg)',
+            {[outgoingSlide, activeSlide]
+              .filter((idx, i, arr) => idx !== null && arr.indexOf(idx) === i)
+              .map((index) => {
+                const slide = heroSlides[index];
+                const isActive = index === activeSlide;
+                return (
+                  <motion.div
+                    key={slide.src}
+                    className="absolute inset-0"
+                    initial={{ opacity: isActive && outgoingSlide !== null ? 0 : 1 }}
+                    animate={{ opacity: isActive ? 1 : 0 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : SLIDE_FADE_DURATION,
+                      ease: [0.4, 0, 0.2, 1],
                     }}
+                    style={{ zIndex: isActive ? 2 : 1 }}
                   >
-                    {tag}
-                  </span>
-                </motion.div>
-              </motion.div>
-            );
-          })}
+                    <Image
+                      src={slide.src}
+                      alt={slide.alt}
+                      fill
+                      sizes="(min-width: 1024px) 440px, (min-width: 640px) 400px, 340px"
+                      className="object-cover"
+                      style={{ objectPosition: slide.position }}
+                      priority={index === 0}
+                    />
+                  </motion.div>
+                );
+              })}
+          </motion.div>
         </div>
       </div>
     </section>
