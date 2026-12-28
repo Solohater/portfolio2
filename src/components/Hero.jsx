@@ -145,7 +145,7 @@ export default function Hero() {
           >
             <a
               href="#company-work"
-              className="px-6 py-2.5 sm:px-7 sm:py-3 rounded-xl font-semibold transition text-sm sm:text-base hover:opacity-90 shadow-md"
+              className="px-6 py-2.5 sm:px-7 sm:py-3 rounded-xl font-semibold transition text-sm sm:text-base hover:opacity-90 shadow-md whitespace-nowrap"
               style={{
                 backgroundColor: 'var(--accent)',
                 color: '#ffffff',
@@ -156,7 +156,7 @@ export default function Hero() {
             <a
               href="/cv.pdf"
               download="Yoseph_Ayalew_CV.pdf"
-              className="inline-flex items-center gap-2 px-6 py-2.5 sm:px-7 sm:py-3 rounded-xl font-semibold transition text-sm sm:text-base hover:opacity-90 border glass-card"
+              className="inline-flex items-center gap-2 px-6 py-2.5 sm:px-7 sm:py-3 rounded-xl font-semibold transition text-sm sm:text-base hover:opacity-90 border glass-card whitespace-nowrap"
               style={{
                 borderColor: 'var(--accent)',
                 color: 'var(--accent-text)',
@@ -168,7 +168,7 @@ export default function Hero() {
             </a>
             <a
               href="#contact"
-              className="px-6 py-2.5 sm:px-7 sm:py-3 rounded-xl font-semibold transition text-sm sm:text-base hover:opacity-90 border glass-card"
+              className="px-6 py-2.5 sm:px-7 sm:py-3 rounded-xl font-semibold transition text-sm sm:text-base hover:opacity-90 border glass-card whitespace-nowrap"
               style={{
                 borderColor: 'var(--card-border)',
                 color: 'var(--text)',

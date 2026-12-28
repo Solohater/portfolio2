@@ -113,7 +113,7 @@ function buildStyleString(computed) {
   const parts = [];
   for (let i = 0; i < computed.length; i++) {
     const prop = computed[i];
-    if (prop.startsWith("--")) continue;
+    if (prop.startsWith("--") || prop === "inline-size" || prop === "block-size") continue;
     const value = computed.getPropertyValue(prop);
     if (!value) continue;
     parts.push(`${prop}:${value}`);
@@ -133,9 +133,15 @@ async function inlineSubtree(source, clone, baseUrl, dimensions) {
 
       const computed = window.getComputedStyle(src);
       let style = buildStyleString(computed);
+      const isSingleLineControl =
+        !isRoot &&
+        (src.tagName === "A" || src.tagName === "BUTTON") &&
+        src.getClientRects().length <= 1;
       const rootSuffix = isRoot
         ? `margin:0;transform:none;translate:none;rotate:none;scale:none;opacity:1;position:relative;left:0;top:0;right:auto;bottom:auto;width:${dimensions.width}px;height:${dimensions.height}px;min-width:0;min-height:0;max-width:none;max-height:none;box-sizing:border-box;`
-        : "";
+        : isSingleLineControl
+          ? "white-space:nowrap;"
+          : "";
 
       if (src.tagName === "IMG" || dst.tagName === "IMG") {
         const isInvisible =
