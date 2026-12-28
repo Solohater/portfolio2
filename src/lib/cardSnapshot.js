@@ -295,6 +295,87 @@ export async function captureElement(element, options = {}) {
     ctx.clip();
     ctx.drawImage(img, 0, 0, width, height);
 
+    // Composite visible DOM <img> elements directly onto the canvas so mobile browsers
+    // (where SVG <foreignObject> often drops nested <img> rasterization) never lose photos.
+    const imgEls = element.querySelectorAll("img");
+    for (let i = 0; i < imgEls.length; i++) {
+      const el = imgEls[i];
+      if (!el.complete || el.naturalWidth < 1 || el.naturalHeight < 1) continue;
+      const elStyle = window.getComputedStyle(el);
+      const opacity = parseFloat(elStyle.opacity);
+      if (opacity <= 0.05 || elStyle.visibility === "hidden" || elStyle.display === "none") continue;
+
+      // Also check ancestor opacity (e.g., crossfade wrapper div)
+      let hiddenByParent = false;
+      let p = el.parentElement;
+      while (p && p !== element) {
+        const ps = window.getComputedStyle(p);
+        if (parseFloat(ps.opacity) <= 0.05 || ps.visibility === "hidden" || ps.display === "none") {
+          hiddenByParent = true;
+          break;
+        }
+        p = p.parentElement;
+      }
+      if (hiddenByParent) continue;
+
+      const ir = el.getBoundingClientRect();
+      if (ir.width < 1 || ir.height < 1) continue;
+
+      const dx = ir.left - rect.left;
+      const dy = ir.top - rect.top;
+      const dw = ir.width;
+      const dh = ir.height;
+
+      // Find nearest rounded ancestor radius for clean rounded clipping
+      let imgRadius = parseFloat(elStyle.borderTopLeftRadius) || 0;
+      let rp = el.parentElement;
+      while (rp && rp !== element && imgRadius === 0) {
+        const rps = window.getComputedStyle(rp);
+        if (rps.overflow === "hidden" || rps.overflowX === "hidden") {
+          imgRadius = parseFloat(rps.borderTopLeftRadius) || 0;
+        }
+        rp = rp.parentElement;
+      }
+
+      ctx.save();
+      if (imgRadius > 0) {
+        roundedRectPath(ctx, dx, dy, dw, dh, imgRadius);
+        ctx.clip();
+      } else {
+        ctx.beginPath();
+        ctx.rect(dx, dy, dw, dh);
+        ctx.clip();
+      }
+
+      const nw = el.naturalWidth;
+      const nh = el.naturalHeight;
+      const imgAspect = nw / nh;
+      const boxAspect = dw / dh;
+
+      let sx = 0;
+      let sy = 0;
+      let sw = nw;
+      let sh = nh;
+
+      if (elStyle.objectFit === "cover") {
+        const posParts = (elStyle.objectPosition || "50% 50%").split(/\s+/);
+        const px = posParts[0]?.endsWith("%") ? parseFloat(posParts[0]) / 100 : 0.5;
+        const py = posParts[1]?.endsWith("%") ? parseFloat(posParts[1]) / 100 : 0.5;
+        if (imgAspect > boxAspect) {
+          sw = nh * boxAspect;
+          sx = (nw - sw) * (Number.isFinite(px) ? px : 0.5);
+        } else {
+          sh = nw / boxAspect;
+          sy = (nh - sh) * (Number.isFinite(py) ? py : 0.5);
+        }
+      }
+
+      try {
+        ctx.drawImage(el, sx, sy, sw, sh, dx, dy, dw, dh);
+      } catch {}
+      ctx.restore();
+    }
+
     return {
       canvas,
       width,
